@@ -7,7 +7,7 @@
 // Com o binding D1 `DB`, a consulta usa a tabela `lotes` (status = 'disponivel'); sem ele, usa o catálogo JSON.
 // Os jogos montados (campo "jogos") jamais saem desta rota: só são liberados depois da compra.
 
-import catalogo from '../_data/lotes_catalogo.json' with { type: 'json' };
+import catalogo from '../_data/lotes_catalogo.json';
 
 const MAX_DEZENAS = 6;
 const MAX_SUGESTOES = 10;
