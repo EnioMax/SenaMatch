@@ -65,3 +65,9 @@ test('montarLink recusa número ausente ou inválido', () => {
   assert.equal(montarLink(undefined, 'trio'), null);
   assert.equal(montarLink('123', 'trio'), null);
 });
+
+test('montarLink com t=lote cita o número do lote e ignora números inválidos', () => {
+  assert.match(decodeURIComponent(montarLink('79999999999', 'lote', '4321')), /lote nº 4321/);
+  assert.doesNotMatch(decodeURIComponent(montarLink('79999999999', 'lote', 'abc')), /lote nº/);
+  assert.doesNotMatch(decodeURIComponent(montarLink('79999999999', 'lote', '0')), /lote nº/);
+});

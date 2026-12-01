@@ -8,17 +8,19 @@ const TEXTOS = {
   turbo: 'Olá! Quero o pacote Turbo do SenaMatch.',
 };
 
-export function montarLink(numero, topico) {
+const textoLote = (lote) => `Olá! Quero adquirir o lote nº ${lote} do SenaMatch (pagamento via Pix).`;
+
+export function montarLink(numero, topico, lote) {
   const digitos = String(numero ?? '').replace(/\D/g, '');
   const completo = /^55\d{10,11}$/.test(digitos) ? digitos : `55${digitos}`;
   if (!/^55[1-9]\d9?\d{8}$/.test(completo)) return null;
-  const texto = TEXTOS[topico] ?? TEXTOS.duvida;
+  const texto = topico === 'lote' && /^[1-9]\d{0,6}$/.test(String(lote ?? '')) ? textoLote(lote) : TEXTOS[topico] ?? TEXTOS.duvida;
   return `https://wa.me/${completo}?text=${encodeURIComponent(texto)}`;
 }
 
 export function onRequestGet({ request, env }) {
-  const topico = new URL(request.url).searchParams.get('t');
-  const link = montarLink(env.WHATSAPP_NUMERO, topico);
+  const params = new URL(request.url).searchParams;
+  const link = montarLink(env.WHATSAPP_NUMERO, params.get('t'), params.get('n'));
   if (!link) return new Response('WhatsApp indisponível no momento.', { status: 503, headers: { 'Cache-Control': 'no-store' } });
   return new Response(null, { status: 302, headers: { Location: link, 'Cache-Control': 'no-store' } });
 }

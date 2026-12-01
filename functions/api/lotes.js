@@ -1,12 +1,15 @@
 // Cloudflare Pages Function: consulta segura do catálogo privado de lotes (functions/_data/lotes_catalogo.json).
 // O JSON é empacotado no código do servidor e nunca é servido como arquivo estático.
 // GET /api/lotes?numero=N          -> { ok, lote: { numero, dezenas_unicas, hash_sha256 } }
-// GET /api/lotes?dezenas=05,12,23  -> { ok, total, lotes: [números dos lotes que contêm todas as dezenas] }
+// GET /api/lotes?dezenas=05,12,23  -> até 6 dezenas. Se algum lote contém todas:
+//   { ok, match_exato: true, total, lotes: [{ numero, acertos, total_pedidas }] }
+//   senão, os 10 lotes com mais dezenas em comum (acertos > 0), do maior para o menor, com match_exato: false.
 // Os jogos montados (campo "jogos") jamais saem desta rota: só são liberados depois da compra.
 
 import catalogo from '../_data/lotes_catalogo.json' with { type: 'json' };
 
-const MAX_DEZENAS = 10;
+const MAX_DEZENAS = 6;
+const MAX_SUGESTOES = 10;
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -37,9 +40,14 @@ export function consultar(lotes, params) {
 
   const lista = lerDezenas(dezenas);
   if (!lista) return erro(`Informe de 1 a ${MAX_DEZENAS} dezenas entre 01 e 60, separadas por vírgula.`, 400);
-  const compativeis = lotes.filter((l) => lista.every((d) => l.dezenas_unicas.includes(d))).map((l) => l.numero);
-  if (compativeis.length === 0) return erro('Nenhum lote compatível.', 404);
-  return json({ ok: true, total: compativeis.length, lotes: compativeis });
+  const pontuados = lotes
+    .map((l) => ({ numero: l.numero, acertos: lista.filter((d) => l.dezenas_unicas.includes(d)).length, total_pedidas: lista.length }))
+    .filter((l) => l.acertos > 0);
+  const exatos = pontuados.filter((l) => l.acertos === lista.length);
+  if (exatos.length > 0) return json({ ok: true, match_exato: true, total: exatos.length, lotes: exatos });
+  if (pontuados.length === 0) return erro('Nenhum lote compatível.', 404);
+  const top = pontuados.sort((a, b) => b.acertos - a.acertos || a.numero - b.numero).slice(0, MAX_SUGESTOES);
+  return json({ ok: true, match_exato: false, total: top.length, lotes: top });
 }
 
 export async function onRequestGet({ request }) {
