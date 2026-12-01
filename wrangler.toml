@@ -1,3 +1,8 @@
 name = "senamatch"
-compatibility_date = "2026-01-01"
+compatibility_date = "2026-11-01"
 pages_build_output_dir = "site"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "senamatch-db"
+database_id = "fc6c3fbb-649c-44e7-bc58-42db59378226"
