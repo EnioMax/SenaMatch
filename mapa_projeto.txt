@@ -1,0 +1,103 @@
+]633;E;echo "=== ESTRUTURA ===";d14940fb-affb-4828-a1b4-c5652944194d]633;C=== ESTRUTURA ===
+. (4096 bytes)
+./README.md (7151 bytes)
+./docs (4096 bytes)
+./docs/CHECKLIST_DESENVOLVIMENTO.md (11898 bytes)
+./docs/REGRAS_DE_NEGOCIO.md (9904 bytes)
+./functions (4096 bytes)
+./functions/_middleware.js (1793 bytes)
+./functions/api (4096 bytes)
+./functions/api/leads.js (5941 bytes)
+./functions/api/sorteios.js (3100 bytes)
+./functions/go (4096 bytes)
+./functions/go/whatsapp.js (1208 bytes)
+./mapa_projeto.txt (96 bytes)
+./package.json (208 bytes)
+./site (4096 bytes)
+./site/_redirects (51 bytes)
+./site/admin.html (26403 bytes)
+./site/data (4096 bytes)
+./site/data/lotes_demo.js (7729 bytes)
+./site/index.html (31820 bytes)
+./site/meu-lote.html (35021 bytes)
+./streamlit (4096 bytes)
+./streamlit/ancoras_padrao.json (291 bytes)
+./streamlit/app.py (43877 bytes)
+./streamlit/caixa.py (2794 bytes)
+./streamlit/catalogo_filtrado.py (5211 bytes)
+./streamlit/nucleo.py (38982 bytes)
+./streamlit/pyproject.toml (167 bytes)
+./streamlit/requirements.txt (45 bytes)
+./streamlit/test_app_catalogo.py (1725 bytes)
+./streamlit/test_catalogo_filtrado.py (3137 bytes)
+./streamlit/test_nucleo.py (28008 bytes)
+./tests (4096 bytes)
+./tests/admin.test.mjs (1697 bytes)
+./tests/confirmacao-simulada.test.mjs (4852 bytes)
+./tests/leads.test.mjs (9656 bytes)
+./tests/meu-lote.test.mjs (2408 bytes)
+./tools (4096 bytes)
+./tools/gerar_lotes_demo.py (2368 bytes)
+./wrangler.toml (85 bytes)
+
+=== FUNCTIONS & SITE JS ===
+functions/api/sorteios.js:5:const CAIXA = 'https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena';
+functions/api/sorteios.js:38:export async function obterSorteios(n, buscador = fetch) {
+functions/api/sorteios.js:48:export async function onRequestGet({ request, waitUntil }) {
+functions/api/leads.js:6:const TRELLO = 'https://api.trello.com/1';
+functions/api/leads.js:29:  let whatsapp = String(c.whatsapp ?? '').replace(/\D/g, '');
+functions/api/leads.js:30:  if (/^55\d{10,11}$/.test(whatsapp)) whatsapp = whatsapp.slice(2);
+functions/api/leads.js:34:  if (!/^[1-9]\d9?\d{8}$/.test(whatsapp)) return { erro: 'whatsapp' };
+functions/api/leads.js:37:  const lead = { nome, email, whatsapp, origem: limpar(c.origem, 40) || 'landing' };
+functions/api/leads.js:46:  `**WhatsApp:** ${l.whatsapp}`,
+functions/api/leads.js:50:  `**Consentimento (lote e resultados por e-mail/WhatsApp):** sim, em ${quando}`,
+functions/api/leads.js:51:  `**Status:** lote cortesia pendente`,
+functions/api/leads.js:74:    const zap = desc.match(/whatsapp:[*\s]*([+\d\s().-]+)/);
+functions/api/leads.js:75:    return Boolean(zap) && chaveWhatsapp(zap[1]) === lead.whatsapp;
+functions/api/leads.js:79:async function trello(env, caminho, init = {}) {
+functions/api/leads.js:80:  const r = await fetch(TRELLO + caminho, {
+functions/api/leads.js:88:  if (!r.ok) throw new Error('trello ' + r.status);
+functions/api/leads.js:92:export async function onRequestPost({ request, env }) {
+functions/api/leads.js:112:    // Um lote por pessoa: confere o quadro inteiro (todas as listas e cartões arquivados), por e-mail ou WhatsApp
+functions/api/leads.js:113:    const { idBoard } = await trello(env, `/lists/${encodeURIComponent(env.TRELLO_LIST_ID)}?fields=idBoard`);
+functions/api/leads.js:114:    const existentes = await trello(env, `/boards/${encodeURIComponent(idBoard)}/cards/all?fields=desc`);
+functions/api/leads.js:117:    await trello(env, '/cards', {
+functions/api/leads.js:121:        name: `${lead.nome} · lote cortesia`,
+functions/api/leads.js:128:    return json({ ok: false, erro: 'trello' }, 502);
+functions/_middleware.js:1:// Middleware da Cloudflare Pages: protege o painel administrativo (/admin e /admin.html) com Basic Auth.
+functions/_middleware.js:5:const ROTA_ADMIN = /^\/admin(\.html)?(\/|$)/;
+functions/_middleware.js:25:export async function onRequest({ request, env, next }) {
+functions/_middleware.js:34:      headers: { 'WWW-Authenticate': 'Basic realm="SenaMatch admin", charset="UTF-8"', 'Cache-Control': 'no-store' },
+functions/go/whatsapp.js:1:// Cloudflare Pages Function: GET /go/whatsapp?t=trio -> redireciona para o WhatsApp do SenaMatch.
+functions/go/whatsapp.js:6:  avulso: 'Olá! Quero o lote Avulso do SenaMatch.',
+site/meu-lote.html:7:  <title>SenaMatch · Meu lote</title>
+site/meu-lote.html:30:        <p class="text-sm text-slate-400" id="lote-codigo">Lote</p>
+site/meu-lote.html:32:      <nav class="mt-2 grid grid-cols-4" role="tablist" aria-label="Seções do seu lote">
+site/meu-lote.html:49:      <p id="aviso-demo" class="hidden rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-300">Você está vendo um lote de demonstração, com jogos de exemplo.</p>
+site/meu-lote.html:79:          class="disabled:opacity-50 min-h-[48px] w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Conferir meu lote</button>
+site/meu-lote.html:102:        <h3 class="text-base font-semibold">Meu lote nos últimos concursos</h3>
+site/meu-lote.html:110:          class="min-h-[48px] w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] disabled:opacity-50 sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Simular meu lote</button>
+site/meu-lote.html:139:      <h2 class="text-lg font-extrabold">Mais lotes para você</h2>
+site/meu-lote.html:140:      <p class="text-sm text-slate-300">Cada lote tem 5 jogos gerados pela lógica exclusiva do SenaMatch, sem repetir jogos entre lotes. As apostas são feitas por você na Caixa (R$ 6,00 por jogo, não incluso).</p>
+site/meu-lote.html:145:          <p class="mt-1 text-sm text-slate-400">1 lote · 5 jogos</p>
+site/meu-lote.html:146:          <a href="/go/whatsapp?t=avulso" target="_blank" rel="noopener noreferrer" class="mt-4 flex min-h-[48px] items-center justify-center rounded-xl border border-emerald-600 text-sm font-semibold text-emerald-400 hover:bg-emerald-600 hover:text-white">Quero este</a>
+site/meu-lote.html:152:          <p class="mt-1 text-sm text-slate-400">3 lotes · 15 jogos · R$ 8,30 por lote</p>
+site/meu-lote.html:153:          <a href="/go/whatsapp?t=trio" target="_blank" rel="noopener noreferrer" class="mt-4 flex min-h-[48px] items-center justify-center rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500">Quero este</a>
+site/meu-lote.html:158:          <p class="mt-1 text-sm text-slate-400">10 lotes · 50 jogos · R$ 6,99 por lote</p>
+site/meu-lote.html:159:          <a href="/go/whatsapp?t=turbo" target="_blank" rel="noopener noreferrer" class="mt-4 flex min-h-[48px] items-center justify-center rounded-xl border border-emerald-600 text-sm font-semibold text-emerald-400 hover:bg-emerald-600 hover:text-white">Quero este</a>
+site/meu-lote.html:162:      <a href="/go/whatsapp?t=duvida" target="_blank" rel="noopener noreferrer" class="flex min-h-[48px] items-center justify-center rounded-xl border border-slate-600 text-sm font-semibold hover:bg-slate-800">Tirar dúvidas no WhatsApp</a>
+site/meu-lote.html:163:      <p class="text-xs text-slate-500">Jogue com responsabilidade. Proibido para menores de 18 anos. A Mega-Sena é uma loteria da Caixa; o SenaMatch não é afiliado à Caixa.</p>
+site/meu-lote.html:169:<script src="data/lotes_demo.js"></script>
+site/meu-lote.html:177:  const DEMO = window.SENAMATCH_DEMO || { lotes: [], totalLotes: 0 };
+site/meu-lote.html:178:  const TOTAL = 5;   // jogos por lote, como no programa
+site/meu-lote.html:197:  // Lote do link do gestor (?lote=N&j=...) ou, senão, do catálogo de demonstração (?lote=N); padrão: o primeiro
+site/meu-lote.html:199:    const numero = Number(PARAMS.get('lote'));
+site/meu-lote.html:206:    const achado = DEMO.lotes.find((l) => l.numero === numero) || DEMO.lotes[0];
+site/meu-lote.html:209:  const lote = carregarLote();
+site/meu-lote.html:210:  if (!lote) { document.querySelector('main').textContent = 'Não foi possível carregar o lote de demonstração.'; return; }
+site/meu-lote.html:211:  const jogos = lote.jogos;
+site/meu-lote.html:213:  const CODIGO_LOTE = String(lote.numero);
+site/meu-lote.html:214:  $('lote-codigo').textContent = `Lote nº ${lote.numero.toLocaleString('pt-BR')}${DEMO.totalLotes ? ' de ' + DEMO.totalLotes.toLocaleString('pt-BR') : ''}`;
+site/meu-lote.html:355:    const blob = new Blob([`Lote nº ${lote.numero.toLocaleString('pt-BR')}\n\n${textoTodos()}\n`], { type: 'text/plain;charset=utf-8' });
+site/meu-lote.html:358:    a.href = url; a.download = `senamatch-lote-${CODIGO_LOTE}.txt`;
+site/meu-lote.html:415:    const r = await fetch(`/api/sorteios?concurso=${n}`);
