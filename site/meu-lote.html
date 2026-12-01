@@ -43,73 +43,49 @@
 
     <!-- NAVEGAÇÃO PRINCIPAL -->
     <nav aria-label="Seções da página" class="flex gap-2 overflow-x-auto">
-      <a href="#aba-simulador" class="min-h-[44px] shrink-0 rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition-all duration-200 hover:border-amber-400 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Simulador</a>
+      <a href="#aba-conferencia" class="min-h-[44px] shrink-0 rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition-all duration-200 hover:border-amber-400 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Conferidor no Catálogo</a>
       <a href="#explorador" class="min-h-[44px] shrink-0 rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition-all duration-200 hover:border-amber-400 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Explorador de Lotes</a>
-      <a href="#aba-conferencia" class="min-h-[44px] shrink-0 rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition-all duration-200 hover:border-amber-400 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Conferidor</a>
     </nav>
 
-    <!-- SIMULADOR -->
-    <section id="aba-simulador" aria-labelledby="simulador-titulo" class="scroll-mt-32 space-y-6">
-      <div>
-        <h2 id="simulador-titulo" class="text-xl font-extrabold">Simulador</h2>
-        <p class="mt-1 text-sm text-slate-300">Teste a eficácia da lógica na prática: confira a amostra auditada do catálogo e simule como ela se sairia nos últimos concursos.</p>
-      </div>
+    <!-- CONFERIDOR NO CATÁLOGO -->
+    <section id="aba-conferencia" aria-labelledby="conferidor-titulo" class="scroll-mt-32 space-y-6">
+      <h2 id="conferidor-titulo" class="text-xl font-extrabold">Conferidor no Catálogo</h2>
 
-      <div class="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
-        <p id="aviso-demo" class="hidden rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-300">Você está vendo a Amostra Auditada do Catálogo, com jogos de exemplo.</p>
-        <div class="flex items-baseline justify-between gap-3">
-          <h3 class="text-lg font-extrabold">Amostra Auditada do Catálogo</h3>
-          <p class="text-sm text-slate-300" id="progresso-texto" aria-live="polite">0 / 5 jogos apostados</p>
-        </div>
-        <p class="text-sm text-slate-400" id="lote-codigo">Lote</p>
-        <div class="h-3 w-full overflow-hidden rounded-full bg-slate-800" role="progressbar" aria-label="Jogos apostados"
-             aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progresso-barra">
-          <div id="progresso-preenchimento" class="h-full w-0 rounded-full bg-amber-400 transition-all duration-200 motion-reduce:transition-none"></div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-copiar-todos" type="button"
-            class="min-h-[48px] rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Copiar os 5 jogos</button>
-          <button id="btn-baixar" type="button"
-            class="min-h-[48px] rounded-xl border border-slate-600 px-3 text-sm font-semibold transition-all duration-200 hover:bg-slate-800 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Baixar arquivo TXT</button>
-        </div>
-        <p id="mensagem-completo" class="hidden rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">Lote completo: os 5 jogos foram apostados.</p>
-        <ul id="lista-jogos" class="grid grid-cols-1 gap-3 md:grid-cols-2"></ul>
-      </div>
-
-      <div class="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-4">
-        <h4 class="text-base font-semibold">Simulador nos últimos concursos</h4>
-        <p class="text-sm text-slate-300">Veja como os 5 jogos da Amostra Auditada do Catálogo teriam se saído nos sorteios recentes.</p>
-        <div role="radiogroup" aria-label="Quantidade de concursos" class="grid grid-cols-3 gap-2" id="sim-opcoes">
-          <button type="button" role="radio" data-n="5"  class="sim-op min-h-[48px] rounded-xl border px-2 text-sm font-semibold transition-all duration-200">Últimos 5</button>
-          <button type="button" role="radio" data-n="10" class="sim-op min-h-[48px] rounded-xl border px-2 text-sm font-semibold transition-all duration-200">Últimos 10</button>
-          <button type="button" role="radio" data-n="13" class="sim-op min-h-[48px] rounded-xl border px-2 text-sm font-semibold transition-all duration-200">Últimos 13</button>
-        </div>
-        <button id="btn-simular" type="button" disabled
-          class="min-h-[48px] w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] disabled:opacity-50 sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Simular o lote de teste</button>
-        <div id="resultado-simulacao" class="hidden space-y-4" aria-live="polite"></div>
-      </div>
-
-      <div class="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-4">
-        <h4 class="text-base font-semibold">Simulador livre</h4>
-        <p class="text-sm text-slate-300">Escolha um concurso e marque de 6 a 15 dezenas para ver quantos acertos você teria feito.</p>
+      <div class="space-y-4 rounded-2xl border border-emerald-600/50 bg-slate-900 p-4">
         <div>
-          <label for="livre-concurso" class="mb-1 block text-sm text-slate-400">Concurso</label>
-          <select id="livre-concurso" class="min-h-[48px] w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base focus:border-emerald-500 focus:outline-none"></select>
+          <h4 class="text-base font-semibold">Conferir no catálogo completo</h4>
+          <p class="mt-1 text-sm text-slate-300">Informe o número de um concurso <strong class="font-semibold">ou</strong> 6 dezenas e veja quantas quadras, quinas e senas teriam saído nos lotes disponíveis do SenaMatch.</p>
         </div>
-        <div>
-          <div class="mb-2 flex items-baseline justify-between">
-            <p class="text-sm text-slate-400" id="livre-rotulo">Dezenas</p>
-            <p class="text-sm text-slate-300" id="livre-contagem" aria-live="polite">0 marcadas</p>
+        <form id="form-catalogo" novalidate class="space-y-3">
+          <div>
+            <label for="cat-concurso" class="mb-1 block text-sm text-slate-400">Número do concurso</label>
+            <input id="cat-concurso" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Ex.: 3083"
+              class="min-h-[48px] w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base focus:border-emerald-500 focus:outline-none">
           </div>
-          <div id="livre-grade" class="mx-auto grid max-w-md grid-cols-6 gap-2" role="group" aria-labelledby="livre-rotulo"></div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="livre-limpar" type="button" class="min-h-[48px] rounded-xl border border-slate-600 px-3 text-sm font-semibold hover:bg-slate-800 active:scale-[.98]">Limpar</button>
-          <button id="livre-simular" type="button" disabled class="min-h-[48px] rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white hover:bg-emerald-500 active:scale-[.98] disabled:opacity-50">Simular</button>
-        </div>
-        <div id="livre-resultado" class="hidden" aria-live="polite"></div>
+          <p class="text-center text-xs font-semibold uppercase tracking-wide text-slate-500" aria-hidden="true">ou</p>
+          <div>
+            <label for="cat-dezenas" class="mb-1 block text-sm text-slate-400">6 dezenas (de 01 a 60)</label>
+            <input id="cat-dezenas" type="text" inputmode="numeric" maxlength="24" autocomplete="off" placeholder="Ex.: 05 12 23 34 45 56"
+              class="min-h-[48px] w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base focus:border-emerald-500 focus:outline-none">
+          </div>
+          <button id="cat-conferir" type="submit"
+            class="min-h-[48px] w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] disabled:opacity-50 sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Conferir no catálogo</button>
+        </form>
+        <div id="cat-resultado" class="space-y-4" aria-live="polite"></div>
       </div>
-      <p class="text-xs text-slate-500">Resultados passados não indicam resultados futuros. Prêmios conforme o rateio oficial de cada concurso. O SenaMatch não faz apostas e não garante prêmios.</p>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <h4 class="mb-3 text-base font-semibold">Buscar concurso anterior</h4>
+        <form id="form-busca" class="flex gap-2">
+          <label for="busca-numero" class="sr-only">Número do concurso</label>
+          <input id="busca-numero" type="number" inputmode="numeric" placeholder="Número do concurso"
+            class="min-h-[48px] w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base focus:border-emerald-500 focus:outline-none">
+          <button type="submit"
+            class="min-h-[48px] rounded-xl border border-emerald-600 px-5 text-sm font-semibold text-emerald-400 transition-all duration-200 hover:bg-emerald-600 hover:text-white active:scale-[.98]">Buscar</button>
+        </form>
+        <div id="resultado-busca" class="mt-4" aria-live="polite"></div>
+      </div>
+      <p id="aviso-resultados" class="text-xs text-slate-500">Resultados oficiais da Mega-Sena, fonte: Caixa Econômica Federal.</p>
     </section>
 
     <!-- EXPLORADOR DE LOTES EXCLUSIVOS -->
@@ -158,56 +134,6 @@
       <div id="inspetor" class="hidden scroll-mt-4" aria-live="polite"></div>
     </section>
 
-    <!-- CONFERIDOR -->
-    <section id="aba-conferencia" aria-labelledby="conferidor-titulo" class="scroll-mt-32 space-y-6">
-      <h2 id="conferidor-titulo" class="text-xl font-extrabold">Conferidor</h2>
-
-      <div class="rounded-2xl border border-amber-400/40 bg-slate-900 p-4">
-        <p class="text-sm text-slate-400">Último sorteio oficial</p>
-        <p class="text-xl font-extrabold text-amber-400" id="ultimo-titulo">Carregando resultados…</p>
-        <div class="my-4 flex flex-wrap gap-2" id="ultimo-bolas"></div>
-        <button id="btn-conferir" type="button" disabled
-          class="disabled:opacity-50 min-h-[48px] w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Conferir o lote de teste</button>
-        <div id="resultado-conferencia" class="mt-4 hidden space-y-3" aria-live="polite"></div>
-      </div>
-
-      <div class="space-y-4 rounded-2xl border border-emerald-600/50 bg-slate-900 p-4">
-        <div>
-          <h4 class="text-base font-semibold">Conferir no catálogo completo</h4>
-          <p class="mt-1 text-sm text-slate-300">Informe o número de um concurso <strong class="font-semibold">ou</strong> 6 dezenas e veja quantas quadras, quinas e senas teriam saído nos lotes disponíveis do SenaMatch.</p>
-        </div>
-        <form id="form-catalogo" novalidate class="space-y-3">
-          <div>
-            <label for="cat-concurso" class="mb-1 block text-sm text-slate-400">Número do concurso</label>
-            <input id="cat-concurso" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Ex.: 3083"
-              class="min-h-[48px] w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base focus:border-emerald-500 focus:outline-none">
-          </div>
-          <p class="text-center text-xs font-semibold uppercase tracking-wide text-slate-500" aria-hidden="true">ou</p>
-          <div>
-            <label for="cat-dezenas" class="mb-1 block text-sm text-slate-400">6 dezenas (de 01 a 60)</label>
-            <input id="cat-dezenas" type="text" inputmode="numeric" maxlength="24" autocomplete="off" placeholder="Ex.: 05 12 23 34 45 56"
-              class="min-h-[48px] w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base focus:border-emerald-500 focus:outline-none">
-          </div>
-          <button id="cat-conferir" type="submit"
-            class="min-h-[48px] w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] disabled:opacity-50 sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Conferir no catálogo</button>
-        </form>
-        <div id="cat-resultado" class="space-y-4" aria-live="polite"></div>
-      </div>
-
-      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
-        <h4 class="mb-3 text-base font-semibold">Buscar concurso anterior</h4>
-        <form id="form-busca" class="flex gap-2">
-          <label for="busca-numero" class="sr-only">Número do concurso</label>
-          <input id="busca-numero" type="number" inputmode="numeric" placeholder="Número do concurso"
-            class="min-h-[48px] w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base focus:border-emerald-500 focus:outline-none">
-          <button type="submit"
-            class="min-h-[48px] rounded-xl border border-emerald-600 px-5 text-sm font-semibold text-emerald-400 transition-all duration-200 hover:bg-emerald-600 hover:text-white active:scale-[.98]">Buscar</button>
-        </form>
-        <div id="resultado-busca" class="mt-4" aria-live="polite"></div>
-      </div>
-      <p id="aviso-resultados" class="text-xs text-slate-500">Resultados oficiais da Mega-Sena, fonte: Caixa Econômica Federal.</p>
-    </section>
-
     <!-- OFERTAS -->
     <section id="ofertas" aria-labelledby="ofertas-titulo" class="space-y-4">
       <h2 id="ofertas-titulo" class="text-xl font-extrabold">Mais lotes para você</h2>
@@ -240,77 +166,20 @@
 
   <p id="aviso-status" class="sr-only" role="status" aria-live="polite"></p>
 
-<script src="data/lotes_demo.js"></script>
 <script>
 (() => {
   'use strict';
 
-  /* ================= DADOS MOCKADOS ================= */
-  const PARAMS = new URLSearchParams(location.search);
-  const ALF = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-  const DEMO = window.SENAMATCH_DEMO || { lotes: [], totalLotes: 0 };
-  const TOTAL = 5;   // jogos por lote, como no programa
-  const PRECO_JOGO = 6;
   const FAIXAS = { 4: 'Quadra', 5: 'Quina', 6: 'Sena' };
-  const QTD_SORTEIOS = 13;
 
   /* ================= UTILITÁRIOS ================= */
   const $ = (id) => document.getElementById(id);
   const pad = (n) => String(n).padStart(2, '0');
   const num = (v) => Number(v) || 0;   // números vindos da API: nunca entram no HTML sem passar por aqui
   const formatar = (d) => d.map(pad).join(' - ');
-  const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  const pct = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')}%`;
-  const listaPt = (xs) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`;
-  const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignora */ } };
-  const ler = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-
-  /* ================= LOTE E SORTEIOS ================= */
-  function validos(grupos) {
-    return grupos.length === TOTAL && grupos.every((g) => g.length === 6 && new Set(g).size === 6 && g.every((n) => n >= 1 && n <= 60));
-  }
-  // Lote do link do gestor (?lote=N&j=...) ou, senão, do catálogo de demonstração (?lote=N); padrão: o primeiro
-  function carregarLote() {
-    const numero = Number(PARAMS.get('lote'));
-    const j = PARAMS.get('j') || '';
-    if (Number.isInteger(numero) && numero > 0 && j.length === TOTAL * 6) {
-      const nums = [...j].map((c) => ALF.indexOf(c) + 1);
-      const grupos = Array.from({ length: TOTAL }, (_, i) => nums.slice(i * 6, i * 6 + 6).sort((a, b) => a - b));
-      if (validos(grupos)) return { numero, jogos: grupos };
-    }
-    const achado = DEMO.lotes.find((l) => l.numero === numero) || DEMO.lotes[0];
-    return achado ? { numero: achado.numero, jogos: achado.jogos.map((g) => [...g]) } : null;
-  }
-  const lote = carregarLote();
-  if (!lote) { document.querySelector('main').textContent = 'Não foi possível carregar o lote de demonstração.'; return; }
-  const jogos = lote.jogos;
-  if (!PARAMS.get('j')) $('aviso-demo').classList.remove('hidden');
-  const CODIGO_LOTE = String(lote.numero);
-  $('lote-codigo').textContent = `Lote nº ${lote.numero.toLocaleString('pt-BR')}${DEMO.totalLotes ? ' de ' + DEMO.totalLotes.toLocaleString('pt-BR') : ''}`;
-
-  let HISTORICO = [];
-
-  function conferir(sorteio) {
-    const sorteadas = new Set(sorteio);
-    return jogos
-      .map((d, i) => ({ i, acertos: d.filter((n) => sorteadas.has(n)) }))
-      .filter((r) => r.acertos.length >= 4)
-      .map((r) => ({ i: r.i, qtd: r.acertos.length, acertos: new Set(r.acertos) }));
-  }
-
-  function resumoConferencia(premiados) {
-    if (!premiados.length) return 'Nenhum jogo premiado neste concurso.';
-    const partes = [6, 5, 4].map((q) => {
-      const grupo = premiados.filter((p) => p.qtd === q);
-      if (!grupo.length) return null;
-      const n = grupo.length, nome = FAIXAS[q];
-      return `${n} ${n > 1 ? nome + 's encontradas' : nome + ' encontrada'} (${n > 1 ? 'Jogos' : 'Jogo'} ${listaPt(grupo.map((p) => '#' + (p.i + 1)))})`;
-    }).filter(Boolean);
-    return `${partes.join('; ')}!`;
-  }
 
   /* ================= ABAS ================= */
-  // Simulador, Explorador de Lotes e Conferidor agora são seções sempre visíveis (âncoras da navegação
+  // Conferidor no Catálogo e Explorador de Lotes são seções sempre visíveis (âncoras da navegação
   // principal); só o Explorador mantém abas internas (busca por número do lote ou por até 6 dezenas).
   const XABAS = ['numero', 'dezenas'];
   const TAB_ON = 'border-amber-400 text-amber-400';
@@ -332,161 +201,12 @@
     if (tab) irParaExplorador(tab.dataset.xaba);
   });
 
-  /* ================= ABA 1: MEUS JOGOS ================= */
-  const KEY = `senamatch:${CODIGO_LOTE}:apostados`;
-  const carregar = () => {
-    try {
-      const l = JSON.parse(ler(KEY) || '[]');
-      return new Set(l.filter((i) => Number.isInteger(i) && i >= 0 && i < TOTAL));
-    } catch { return new Set(); }
-  };
-  const apostados = carregar();
-  const destaques = new Map();
-
-  const CARD_BASE = 'rounded-2xl border p-4 transition-all duration-200 motion-reduce:transition-none';
-  const CARD_OFF = 'border-slate-800 bg-slate-900';
-  const CARD_ON = 'border-emerald-500/60 bg-emerald-950/60';
-  const BOLA_BASE = 'bola flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold transition-all duration-200 sm:h-10 sm:w-10 sm:text-base motion-reduce:transition-none';
-  const BOLA_OFF = 'bg-slate-100 text-slate-900';
-  const BOLA_ON = 'bg-emerald-500 text-white';
-  const BOLA_HIT = 'bg-amber-400 text-slate-900 ring-2 ring-amber-200';
-
-  const lista = $('lista-jogos');
-  lista.innerHTML = jogos.map((dezenas, i) => `
-    <li data-i="${i}">
-      <div class="mb-3 flex items-center justify-between gap-2">
-        <h4 class="text-base font-semibold">Jogo ${pad(i + 1)}</h4>
-        <span class="premio hidden rounded-full bg-amber-400 px-2 py-0.5 text-xs font-bold text-slate-900"></span>
-        <span class="status ml-auto text-sm"></span>
-      </div>
-      <div class="mb-4 flex gap-1.5 sm:gap-2" aria-label="Dezenas: ${formatar(dezenas)}">
-        ${dezenas.map((n) => `<span data-n="${n}">${pad(n)}</span>`).join('')}
-      </div>
-      <div class="flex items-center justify-between gap-3">
-        <button type="button" data-copiar
-          class="min-h-[44px] min-w-[110px] rounded-xl border border-slate-600 px-4 text-sm font-semibold text-amber-300 transition-all duration-200 hover:bg-slate-800 active:scale-[.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Copiar</button>
-        <button type="button" role="switch" aria-checked="false" data-alternar
-          class="flex min-h-[44px] items-center gap-3 rounded-xl px-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
-          <span>Já apostei</span>
-          <span class="switch-track relative block h-7 w-12 rounded-full bg-slate-700"><span class="switch-knob absolute left-1 top-1 block h-5 w-5 rounded-full bg-white"></span></span>
-        </button>
-      </div>
-    </li>`).join('');
-
-  function pintarCartao(i) {
-    const card = lista.children[i];
-    const marcado = apostados.has(i), d = destaques.get(i);
-    card.className = `${CARD_BASE} ${marcado ? CARD_ON : CARD_OFF}${d ? ' ring-2 ring-amber-400' : ''}`;
-    card.querySelectorAll('[data-n]').forEach((b) => {
-      const hit = d && d.acertos.has(Number(b.dataset.n));
-      b.className = `${BOLA_BASE} ${hit ? BOLA_HIT : marcado ? BOLA_ON : BOLA_OFF}`;
-    });
-    card.querySelector('[data-alternar]').setAttribute('aria-checked', String(marcado));
-    const st = card.querySelector('.status');
-    st.textContent = marcado ? 'Apostado' : 'Pendente';
-    st.className = `status ml-auto text-sm ${marcado ? 'text-emerald-400' : 'text-slate-400'}`;
-    const p = card.querySelector('.premio');
-    p.classList.toggle('hidden', !d);
-    if (d) p.textContent = FAIXAS[d.qtd];
-  }
-
-  function atualizarProgresso() {
-    const n = apostados.size, p = Math.round((n / TOTAL) * 100);
-    $('progresso-texto').textContent = `${n} / ${TOTAL} jogos apostados`;
-    $('progresso-preenchimento').style.width = `${p}%`;
-    const barra = $('progresso-barra');
-    barra.setAttribute('aria-valuenow', n);
-    barra.setAttribute('aria-valuetext', `${n} de ${TOTAL} jogos apostados (${p}%)`);
-    $('mensagem-completo').classList.toggle('hidden', n !== TOTAL);
-  }
-
-  async function copiarTexto(texto) {
-    try { await navigator.clipboard.writeText(texto); return true; }
-    catch {
-      const ta = document.createElement('textarea');
-      ta.value = texto; ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-      document.body.appendChild(ta); ta.select();
-      let ok = false;
-      try { ok = document.execCommand('copy'); } catch { /* ignora */ }
-      ta.remove();
-      return ok;
-    }
-  }
-  function feedbackBotao(btn, ok, textoOk = 'Copiado!') {
-    const original = btn.dataset.original || btn.textContent.trim();
-    btn.dataset.original = original;
-    btn.textContent = ok ? textoOk : 'Não foi possível copiar';
-    if (ok) btn.classList.add('!bg-emerald-600', '!text-white', '!border-emerald-600');
-    clearTimeout(btn._t);
-    btn._t = setTimeout(() => {
-      btn.textContent = original;
-      btn.classList.remove('!bg-emerald-600', '!text-white', '!border-emerald-600');
-    }, 1500);
-    $('aviso-status').textContent = ok ? textoOk : 'Falha ao copiar';
-  }
-
-  const textoTodos = () => jogos.map((d, i) => `Jogo ${pad(i + 1)}: ${formatar(d)}`).join('\n');
-  function baixarTxt() {
-    const blob = new Blob([`Lote nº ${lote.numero.toLocaleString('pt-BR')}\n\n${textoTodos()}\n`], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = `senamatch-lote-${CODIGO_LOTE}.txt`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  lista.addEventListener('click', async (e) => {
-    const card = e.target.closest('[data-i]');
-    if (!card) return;
-    const i = Number(card.dataset.i);
-    const btnCopiar = e.target.closest('[data-copiar]');
-    if (btnCopiar) { feedbackBotao(btnCopiar, await copiarTexto(formatar(jogos[i]))); return; }
-    if (e.target.closest('[data-alternar]')) {
-      apostados.has(i) ? apostados.delete(i) : apostados.add(i);
-      guardar(KEY, JSON.stringify([...apostados]));
-      pintarCartao(i);
-      atualizarProgresso();
-    }
-  });
-  $('btn-copiar-todos').addEventListener('click', async (e) =>     feedbackBotao(e.currentTarget, await copiarTexto(textoTodos()), 'Todos copiados!'));$('btn-baixar').addEventListener('click', baixarTxt);
-
-  /* ================= ABA 2: CONFERÊNCIA ================= */
+  /* ================= CONFERÊNCIA NO CATÁLOGO ================= */
   const bolaSorteio = (n) =>
     `<span class="flex h-11 w-11 items-center justify-center rounded-full bg-amber-400 text-base font-extrabold text-slate-900 sm:h-12 sm:w-12">${pad(n)}</span>`;
 
-  function cartaoPremiado(p) {
-    return `<div class="rounded-xl border border-amber-400/50 bg-slate-950 p-3">
-      <p class="mb-2 text-sm font-semibold">Jogo #${p.i + 1} · <span class="text-amber-400">${FAIXAS[p.qtd]}</span></p>
-      <div class="flex gap-1.5">${jogos[p.i].map((n) =>
-        `<span class="flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold ${p.acertos.has(n) ? BOLA_HIT : 'bg-slate-700 text-slate-300'}">${pad(n)}</span>`).join('')}</div>
-    </div>`;
-  }
-
-  $('btn-conferir').addEventListener('click', () => {
-    const premiados = conferir(HISTORICO[0].dezenas);
-    const anteriores = [...destaques.keys()];
-    destaques.clear();
-    premiados.forEach((p) => destaques.set(p.i, p));
-    new Set([...anteriores, ...destaques.keys()]).forEach(pintarCartao);
-
-    const box = $('resultado-conferencia');
-    box.classList.remove('hidden');
-    box.innerHTML = `
-      <p class="rounded-xl border ${premiados.length ? 'border-amber-400/50 bg-amber-400/10 text-amber-200' : 'border-slate-700 bg-slate-950 text-slate-300'} px-4 py-3 text-sm font-semibold">
-        Resultado da conferência: ${resumoConferencia(premiados)}</p>
-      ${premiados.length ? `<div class="grid gap-2 sm:grid-cols-2">${premiados.map(cartaoPremiado).join('')}</div>
-      <button type="button" id="btn-ver-jogos" class="min-h-[44px] rounded-xl border border-slate-600 px-4 text-sm font-semibold text-amber-300 hover:bg-slate-800">Ver nos meus jogos</button>` : ''}`;
-    const ver = $('btn-ver-jogos');
-    if (ver) ver.addEventListener('click', () => {
-      lista.children[premiados[0].i].scrollIntoView({ block: 'center' });
-    });
-  });
-
-  // Concursos fora dos já carregados são buscados um a um na Caixa, via proxy
+  // Concursos são buscados um a um na Caixa, via proxy
   async function buscarConcurso(n) {
-    const local = HISTORICO.find((c) => c.numero === n);
-    if (local) return local;
     const r = await fetch(`/api/sorteios?concurso=${n}`);
     if (!r.ok) return null;
     return (await r.json()).sorteios?.[0] ?? null;
@@ -503,121 +223,14 @@
     if (!c) { out.innerHTML = '<p class="text-sm text-amber-300">Concurso não encontrado.</p>'; return; }
     out.innerHTML = `
       <p class="mb-3 text-sm text-slate-400">Concurso ${c.numero} · ${c.data}</p>
-      <div class="mb-3 flex flex-wrap gap-2">${c.dezenas.map(bolaSorteio).join('')}</div>
-      <p class="text-sm text-slate-300">O lote de teste neste concurso: ${resumoConferencia(conferir(c.dezenas))}</p>`;
+      <div class="mb-3 flex flex-wrap gap-2">${c.dezenas.map(bolaSorteio).join('')}</div>`;
   });
 
-  /* ================= ABA 3: SIMULADOR ================= */
-  let simN = 10;
-  const SIM_ON = 'border-amber-400 bg-amber-400/10 text-amber-300';
-  const SIM_OFF = 'border-slate-600 text-slate-200 hover:bg-slate-800';
-  function marcarOpcao() {
-    document.querySelectorAll('.sim-op').forEach((b) => {
-      const on = Number(b.dataset.n) === simN;
-      b.setAttribute('aria-checked', String(on));
-      b.className = b.className.replace(SIM_ON, '').replace(SIM_OFF, '').trim() + ' ' + (on ? SIM_ON : SIM_OFF);
-    });
-  }
-  $('sim-opcoes').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-n]');
-    if (b) { simN = Number(b.dataset.n); marcarOpcao(); }
-  });
-
-  const metrica = (rotulo, valor, cor = 'text-slate-100') =>
-    `<div class="rounded-2xl border border-slate-800 bg-slate-950 p-4">
-       <p class="text-sm text-slate-400">${rotulo}</p><p class="mt-1 text-xl font-extrabold ${cor}">${valor}</p></div>`;
-
-  $('btn-simular').addEventListener('click', () => {
-    const conc = HISTORICO.slice(0, simN);
-    const cont = { 4: 0, 5: 0, 6: 0 }, valor = { 4: 0, 5: 0, 6: 0 };
-    conc.forEach((c) => conferir(c.dezenas).forEach((p) => { cont[p.qtd]++; valor[p.qtd] += c.premios[p.qtd] || 0; }));
-    const investido = conc.length * TOTAL * PRECO_JOGO;
-    const premios = valor[4] + valor[5] + valor[6];
-    const saldo = premios - investido, roi = (saldo / investido) * 100;
-    const cor = saldo >= 0 ? 'text-emerald-400' : 'text-red-400';
-
-    const box = $('resultado-simulacao');
-    box.classList.remove('hidden');
-    box.innerHTML = `
-      <p class="text-sm text-slate-400">Concursos ${conc[conc.length - 1].numero} a ${conc[0].numero} · ${conc.length} concursos × ${TOTAL} jogos × ${brl(PRECO_JOGO)}</p>
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        ${metrica('Capital investido', brl(investido))}
-        ${metrica('Prêmios', brl(premios), 'text-amber-400')}
-        ${metrica('Saldo líquido', brl(saldo), cor)}
-        ${metrica('Retorno', pct(roi), cor)}
-      </div>
-      <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950">
-        <table class="w-full min-w-[320px] text-sm">
-          <thead class="text-left text-slate-400"><tr>
-            <th class="px-4 py-3 font-semibold">Faixa</th><th class="px-4 py-3 text-right font-semibold">Acertos</th><th class="px-4 py-3 text-right font-semibold">Prêmios</th></tr></thead>
-          <tbody>${[4, 5, 6].map((q) => `
-            <tr class="border-t border-slate-800"><td class="px-4 py-3">${FAIXAS[q]}s</td>
-              <td class="px-4 py-3 text-right font-semibold">${cont[q]}</td>
-              <td class="px-4 py-3 text-right">${brl(valor[q])}</td></tr>`).join('')}
-          </tbody>
-        </table>
-      </div>`;
-  });
-
-  /* Simulador livre: concurso à escolha e de 6 a 15 dezenas */
-  const LIVRE_MIN = 6, LIVRE_MAX = 15;
-  const livre = new Set();
-  const comb = (n, k) => {
-    if (k < 0 || k > n) return 0;
-    let r = 1;
-    for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
-    return Math.round(r);
-  };
+  // Estilos de bolinha de dezena, compartilhados pelo Explorador de Lotes (grade de favoritas e inspetor de lote)
+  const BOLA_OFF = 'bg-slate-100 text-slate-900';
+  const BOLA_HIT = 'bg-amber-400 text-slate-900 ring-2 ring-amber-200';
   const BTN_LIVRE_OFF = 'bg-slate-800 text-slate-200 hover:bg-slate-700';
   const BTN_LIVRE_ON = 'bg-emerald-500 text-white';
-  // Como o volante: 10 linhas × 6 colunas, com a coluna 1 de 01 a 10, a coluna 2 de 11 a 20 e assim por diante
-  $('livre-grade').innerHTML = Array.from({ length: 60 }, (_, i) => (i % 6) * 10 + Math.floor(i / 6) + 1).map((n) =>
-    `<button type="button" data-d="${n}" aria-pressed="false" class="flex aspect-square min-h-[40px] items-center justify-center rounded-full text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400 ${BTN_LIVRE_OFF}">${pad(n)}</button>`).join('');
-
-  function atualizarLivre() {
-    document.querySelectorAll('#livre-grade [data-d]').forEach((b) => {
-      const on = livre.has(Number(b.dataset.d));
-      b.setAttribute('aria-pressed', String(on));
-      b.className = b.className.replace(BTN_LIVRE_OFF, '').replace(BTN_LIVRE_ON, '').trim() + ' ' + (on ? BTN_LIVRE_ON : BTN_LIVRE_OFF);
-    });
-    $('livre-contagem').textContent = `${livre.size} ${livre.size === 1 ? 'marcada' : 'marcadas'} (de ${LIVRE_MIN} a ${LIVRE_MAX})`;
-    $('livre-simular').disabled = HISTORICO.length === 0 || livre.size < LIVRE_MIN;
-  }
-  $('livre-grade').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-d]');
-    if (!b) return;
-    const n = Number(b.dataset.d);
-    if (livre.has(n)) livre.delete(n);
-    else if (livre.size < LIVRE_MAX) livre.add(n);
-    atualizarLivre();
-  });
-  $('livre-limpar').addEventListener('click', () => { livre.clear(); $('livre-resultado').classList.add('hidden'); atualizarLivre(); });
-
-  $('livre-simular').addEventListener('click', () => {
-    const c = HISTORICO.find((x) => x.numero === Number($('livre-concurso').value));
-    if (!c) return;
-    const k = livre.size;
-    const h = [...livre].filter((n) => c.dezenas.includes(n)).length;
-    // Com k dezenas, cada combinação de 6 vira um jogo; conta quantos fazem sena, quina e quadra
-    const cont = { 6: comb(h, 6) * comb(k - h, 0), 5: comb(h, 5) * comb(k - h, 1), 4: comb(h, 4) * comb(k - h, 2) };
-    const jogosFeitos = comb(k, 6), custo = jogosFeitos * PRECO_JOGO;
-    const premio = [4, 5, 6].reduce((t, q) => t + cont[q] * (c.premios[q] || 0), 0);
-    const saldo = premio - custo, cor = saldo >= 0 ? 'text-emerald-400' : 'text-red-400';
-    const box = $('livre-resultado');
-    box.classList.remove('hidden');
-    box.innerHTML = `
-      <p class="mb-2 text-sm text-slate-400">Concurso ${c.numero} · ${c.data}</p>
-      <div class="mb-3 flex flex-wrap gap-2">${c.dezenas.map((n) =>
-        `<span class="flex h-10 w-10 items-center justify-center rounded-full text-sm font-extrabold ${livre.has(n) ? BOLA_HIT : 'bg-slate-700 text-slate-300'}">${pad(n)}</span>`).join('')}</div>
-      <p class="mb-3 text-sm font-semibold text-slate-200">Você acertou ${h} de ${k} dezenas marcadas.</p>
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        ${metrica('Jogos formados', `${jogosFeitos.toLocaleString('pt-BR')}`)}
-        ${metrica('Custo', brl(custo))}
-        ${metrica('Prêmios', brl(premio), 'text-amber-400')}
-        ${metrica('Saldo', brl(saldo), cor)}
-      </div>
-      <p class="mt-3 text-sm text-slate-300">${[6, 5, 4].map((q) => `${cont[q]} ${FAIXAS[q].toLowerCase()}${cont[q] === 1 ? '' : 's'}`).join(' · ')}</p>`;
-  });
 
   /* ================= CONFERIR NO CATÁLOGO COMPLETO (D1) ================= */
   // Aceita "5 12 23", "05,12,23" etc.: devolve 6 dezenas distintas de 1 a 60, ou null
@@ -902,37 +515,10 @@
     }
   }
 
-  async function carregarSorteios() {
-    const aviso = $('aviso-resultados');
-    try {
-      const r = await fetch(`/api/sorteios?n=${QTD_SORTEIOS}`);
-      if (!r.ok) throw new Error(String(r.status));
-      HISTORICO = (await r.json()).sorteios;
-      if (!HISTORICO?.length) throw new Error('vazio');
-    } catch {
-      $('ultimo-titulo').textContent = 'Resultados indisponíveis no momento';
-      aviso.textContent = 'Não foi possível buscar os resultados oficiais agora. Tente novamente em alguns minutos.';
-      aviso.className = 'text-sm text-amber-300';
-      return;
-    }
-    const atual = HISTORICO[0];
-    $('ultimo-titulo').textContent = `Concurso ${atual.numero} · ${atual.data}`;
-    $('ultimo-bolas').innerHTML = atual.dezenas.map(bolaSorteio).join('');
-    $('btn-conferir').disabled = false;
-    $('btn-simular').disabled = false;
-    $('livre-concurso').innerHTML = HISTORICO.map((c) => `<option value="${c.numero}">Concurso ${c.numero} · ${c.data}</option>`).join('');
-    atualizarLivre();
-  }
-
   /* ================= INICIALIZAÇÃO ================= */
-  jogos.forEach((_, i) => pintarCartao(i));
-  atualizarProgresso();
-  marcarOpcao();
-  atualizarLivre();
   atualizarFavoritas();
   irParaExplorador('numero');
   carregarCabecalho();
-  carregarSorteios();
 })();
 </script>
 </body>
