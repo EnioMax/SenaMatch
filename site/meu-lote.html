@@ -13,11 +13,12 @@
     tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'] } } } };
   </script>
   <style>
+    html { scroll-behavior: smooth; }
     .switch-track { transition: background-color .2s; }
     .switch-knob { transition: transform .2s; }
     [aria-checked="true"] .switch-track { background-color: #059669; }
     [aria-checked="true"] .switch-knob { transform: translateX(20px); }
-    @media (prefers-reduced-motion: reduce) { .switch-track, .switch-knob { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .switch-track, .switch-knob { transition: none; } }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen">
@@ -40,10 +41,81 @@
 
   <main class="mx-auto max-w-5xl space-y-10 px-4 py-5 pb-[calc(2rem+env(safe-area-inset-bottom))]">
 
-    <!-- EXPLORADOR DE LOTES EXCLUSIVOS -->
-    <section id="explorador" aria-labelledby="explorador-titulo" class="space-y-4">
+    <!-- NAVEGAÇÃO PRINCIPAL -->
+    <nav aria-label="Seções da página" class="flex gap-2 overflow-x-auto">
+      <a href="#aba-simulador" class="min-h-[44px] shrink-0 rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition-all duration-200 hover:border-amber-400 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Simulador</a>
+      <a href="#explorador" class="min-h-[44px] shrink-0 rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition-all duration-200 hover:border-amber-400 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Explorador de Lotes</a>
+      <a href="#aba-conferencia" class="min-h-[44px] shrink-0 rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition-all duration-200 hover:border-amber-400 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Conferidor</a>
+    </nav>
+
+    <!-- SIMULADOR -->
+    <section id="aba-simulador" aria-labelledby="simulador-titulo" class="scroll-mt-32 space-y-6">
       <div>
-        <h1 id="explorador-titulo" class="text-xl font-extrabold">Explorador de Lotes Exclusivos</h1>
+        <h2 id="simulador-titulo" class="text-xl font-extrabold">Simulador</h2>
+        <p class="mt-1 text-sm text-slate-300">Teste a eficácia da lógica na prática: confira a amostra auditada do catálogo e simule como ela se sairia nos últimos concursos.</p>
+      </div>
+
+      <div class="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <p id="aviso-demo" class="hidden rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-300">Você está vendo a Amostra Auditada do Catálogo, com jogos de exemplo.</p>
+        <div class="flex items-baseline justify-between gap-3">
+          <h3 class="text-lg font-extrabold">Amostra Auditada do Catálogo</h3>
+          <p class="text-sm text-slate-300" id="progresso-texto" aria-live="polite">0 / 5 jogos apostados</p>
+        </div>
+        <p class="text-sm text-slate-400" id="lote-codigo">Lote</p>
+        <div class="h-3 w-full overflow-hidden rounded-full bg-slate-800" role="progressbar" aria-label="Jogos apostados"
+             aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progresso-barra">
+          <div id="progresso-preenchimento" class="h-full w-0 rounded-full bg-amber-400 transition-all duration-200 motion-reduce:transition-none"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-copiar-todos" type="button"
+            class="min-h-[48px] rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Copiar os 5 jogos</button>
+          <button id="btn-baixar" type="button"
+            class="min-h-[48px] rounded-xl border border-slate-600 px-3 text-sm font-semibold transition-all duration-200 hover:bg-slate-800 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Baixar arquivo TXT</button>
+        </div>
+        <p id="mensagem-completo" class="hidden rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">Lote completo: os 5 jogos foram apostados.</p>
+        <ul id="lista-jogos" class="grid grid-cols-1 gap-3 md:grid-cols-2"></ul>
+      </div>
+
+      <div class="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <h4 class="text-base font-semibold">Simulador nos últimos concursos</h4>
+        <p class="text-sm text-slate-300">Veja como os 5 jogos da Amostra Auditada do Catálogo teriam se saído nos sorteios recentes.</p>
+        <div role="radiogroup" aria-label="Quantidade de concursos" class="grid grid-cols-3 gap-2" id="sim-opcoes">
+          <button type="button" role="radio" data-n="5"  class="sim-op min-h-[48px] rounded-xl border px-2 text-sm font-semibold transition-all duration-200">Últimos 5</button>
+          <button type="button" role="radio" data-n="10" class="sim-op min-h-[48px] rounded-xl border px-2 text-sm font-semibold transition-all duration-200">Últimos 10</button>
+          <button type="button" role="radio" data-n="13" class="sim-op min-h-[48px] rounded-xl border px-2 text-sm font-semibold transition-all duration-200">Últimos 13</button>
+        </div>
+        <button id="btn-simular" type="button" disabled
+          class="min-h-[48px] w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] disabled:opacity-50 sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Simular o lote de teste</button>
+        <div id="resultado-simulacao" class="hidden space-y-4" aria-live="polite"></div>
+      </div>
+
+      <div class="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <h4 class="text-base font-semibold">Simulador livre</h4>
+        <p class="text-sm text-slate-300">Escolha um concurso e marque de 6 a 15 dezenas para ver quantos acertos você teria feito.</p>
+        <div>
+          <label for="livre-concurso" class="mb-1 block text-sm text-slate-400">Concurso</label>
+          <select id="livre-concurso" class="min-h-[48px] w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base focus:border-emerald-500 focus:outline-none"></select>
+        </div>
+        <div>
+          <div class="mb-2 flex items-baseline justify-between">
+            <p class="text-sm text-slate-400" id="livre-rotulo">Dezenas</p>
+            <p class="text-sm text-slate-300" id="livre-contagem" aria-live="polite">0 marcadas</p>
+          </div>
+          <div id="livre-grade" class="mx-auto grid max-w-md grid-cols-6 gap-2" role="group" aria-labelledby="livre-rotulo"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="livre-limpar" type="button" class="min-h-[48px] rounded-xl border border-slate-600 px-3 text-sm font-semibold hover:bg-slate-800 active:scale-[.98]">Limpar</button>
+          <button id="livre-simular" type="button" disabled class="min-h-[48px] rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white hover:bg-emerald-500 active:scale-[.98] disabled:opacity-50">Simular</button>
+        </div>
+        <div id="livre-resultado" class="hidden" aria-live="polite"></div>
+      </div>
+      <p class="text-xs text-slate-500">Resultados passados não indicam resultados futuros. Prêmios conforme o rateio oficial de cada concurso. O SenaMatch não faz apostas e não garante prêmios.</p>
+    </section>
+
+    <!-- EXPLORADOR DE LOTES EXCLUSIVOS -->
+    <section id="explorador" aria-labelledby="explorador-titulo" class="scroll-mt-32 space-y-4">
+      <div>
+        <h2 id="explorador-titulo" class="text-xl font-extrabold">Explorador de Lotes Exclusivos</h2>
         <p class="mt-1 text-sm text-slate-300">Cada lote tem 5 jogos exclusivos. Veja as dezenas que o compõem, pelo número do lote ou pelas suas dezenas favoritas.</p>
       </div>
 
@@ -86,48 +158,9 @@
       <div id="inspetor" class="hidden scroll-mt-4" aria-live="polite"></div>
     </section>
 
-    <!-- LOTE DE TESTE DO ALGORITMO -->
-    <section id="lote-teste" aria-labelledby="teste-titulo" class="space-y-4">
-      <div>
-        <h2 id="teste-titulo" class="text-xl font-extrabold">Lote de Teste do Algoritmo</h2>
-        <p class="mt-1 text-sm text-slate-300">Teste a eficácia da lógica na prática: confira este lote e simule como ele se sairia nos últimos concursos.</p>
-        <p class="mt-1 text-sm text-slate-400" id="lote-codigo">Lote</p>
-      </div>
-      <nav class="grid grid-cols-3" role="tablist" aria-label="Seções do Lote de Teste do Algoritmo">
-        <button type="button" role="tab" id="tab-jogos" data-aba="jogos" aria-controls="aba-jogos"
-          class="tab min-h-[48px] border-b-2 px-1 text-sm font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Jogos</button>
-        <button type="button" role="tab" id="tab-conferencia" data-aba="conferencia" aria-controls="aba-conferencia"
-          class="tab min-h-[48px] border-b-2 px-1 text-sm font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Conferidor</button>
-        <button type="button" role="tab" id="tab-simulador" data-aba="simulador" aria-controls="aba-simulador"
-          class="tab min-h-[48px] border-b-2 px-1 text-sm font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Simulador</button>
-      </nav>
-
-    <!-- ABA 1: JOGOS DO LOTE DE TESTE -->
-    <section id="aba-jogos" role="tabpanel" aria-labelledby="tab-jogos" class="hidden space-y-4">
-      <p id="aviso-demo" class="hidden rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-300">Você está vendo o Lote de Teste do Algoritmo, com jogos de exemplo.</p>
-      <div class="space-y-3">
-        <div class="flex items-baseline justify-between gap-3">
-          <h3 class="text-lg font-extrabold">Jogos do lote de teste</h3>
-          <p class="text-sm text-slate-300" id="progresso-texto" aria-live="polite">0 / 5 jogos apostados</p>
-        </div>
-        <div class="h-3 w-full overflow-hidden rounded-full bg-slate-800" role="progressbar" aria-label="Jogos apostados"
-             aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progresso-barra">
-          <div id="progresso-preenchimento" class="h-full w-0 rounded-full bg-amber-400 transition-all duration-200 motion-reduce:transition-none"></div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-copiar-todos" type="button"
-            class="min-h-[48px] rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Copiar os 5 jogos</button>
-          <button id="btn-baixar" type="button"
-            class="min-h-[48px] rounded-xl border border-slate-600 px-3 text-sm font-semibold transition-all duration-200 hover:bg-slate-800 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Baixar arquivo TXT</button>
-        </div>
-      </div>
-      <p id="mensagem-completo" class="hidden rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">Lote completo: os 5 jogos foram apostados.</p>
-      <ul id="lista-jogos" class="grid grid-cols-1 gap-3 md:grid-cols-2"></ul>
-    </section>
-
-    <!-- ABA 2: CONFERÊNCIA & RESULTADOS -->
-    <section id="aba-conferencia" role="tabpanel" aria-labelledby="tab-conferencia" class="hidden space-y-6">
-      <h3 class="text-lg font-extrabold">Conferidor</h3>
+    <!-- CONFERIDOR -->
+    <section id="aba-conferencia" aria-labelledby="conferidor-titulo" class="scroll-mt-32 space-y-6">
+      <h2 id="conferidor-titulo" class="text-xl font-extrabold">Conferidor</h2>
 
       <div class="rounded-2xl border border-amber-400/40 bg-slate-900 p-4">
         <p class="text-sm text-slate-400">Último sorteio oficial</p>
@@ -173,47 +206,6 @@
         <div id="resultado-busca" class="mt-4" aria-live="polite"></div>
       </div>
       <p id="aviso-resultados" class="text-xs text-slate-500">Resultados oficiais da Mega-Sena, fonte: Caixa Econômica Federal.</p>
-    </section>
-
-    <!-- ABA 3: SIMULADOR -->
-    <section id="aba-simulador" role="tabpanel" aria-labelledby="tab-simulador" class="hidden space-y-6">
-      <h3 class="text-lg font-extrabold">Simulador nos últimos concursos</h3>
-
-      <div class="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-4">
-        <h4 class="text-base font-semibold">Lote de teste nos últimos concursos</h4>
-        <p class="text-sm text-slate-300">Veja como os 5 jogos do Lote de Teste do Algoritmo teriam se saído nos sorteios recentes.</p>
-        <div role="radiogroup" aria-label="Quantidade de concursos" class="grid grid-cols-3 gap-2" id="sim-opcoes">
-          <button type="button" role="radio" data-n="5"  class="sim-op min-h-[48px] rounded-xl border px-2 text-sm font-semibold transition-all duration-200">Últimos 5</button>
-          <button type="button" role="radio" data-n="10" class="sim-op min-h-[48px] rounded-xl border px-2 text-sm font-semibold transition-all duration-200">Últimos 10</button>
-          <button type="button" role="radio" data-n="13" class="sim-op min-h-[48px] rounded-xl border px-2 text-sm font-semibold transition-all duration-200">Últimos 13</button>
-        </div>
-        <button id="btn-simular" type="button" disabled
-          class="min-h-[48px] w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] disabled:opacity-50 sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Simular o lote de teste</button>
-        <div id="resultado-simulacao" class="hidden space-y-4" aria-live="polite"></div>
-      </div>
-
-      <div class="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-4">
-        <h4 class="text-base font-semibold">Simulador livre</h4>
-        <p class="text-sm text-slate-300">Escolha um concurso e marque de 6 a 15 dezenas para ver quantos acertos você teria feito.</p>
-        <div>
-          <label for="livre-concurso" class="mb-1 block text-sm text-slate-400">Concurso</label>
-          <select id="livre-concurso" class="min-h-[48px] w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base focus:border-emerald-500 focus:outline-none"></select>
-        </div>
-        <div>
-          <div class="mb-2 flex items-baseline justify-between">
-            <p class="text-sm text-slate-400" id="livre-rotulo">Dezenas</p>
-            <p class="text-sm text-slate-300" id="livre-contagem" aria-live="polite">0 marcadas</p>
-          </div>
-          <div id="livre-grade" class="mx-auto grid max-w-md grid-cols-6 gap-2" role="group" aria-labelledby="livre-rotulo"></div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="livre-limpar" type="button" class="min-h-[48px] rounded-xl border border-slate-600 px-3 text-sm font-semibold hover:bg-slate-800 active:scale-[.98]">Limpar</button>
-          <button id="livre-simular" type="button" disabled class="min-h-[48px] rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white hover:bg-emerald-500 active:scale-[.98] disabled:opacity-50">Simular</button>
-        </div>
-        <div id="livre-resultado" class="hidden" aria-live="polite"></div>
-      </div>
-      <p class="text-xs text-slate-500">Resultados passados não indicam resultados futuros. Prêmios conforme o rateio oficial de cada concurso. O SenaMatch não faz apostas e não garante prêmios.</p>
-    </section>
     </section>
 
     <!-- OFERTAS -->
@@ -318,7 +310,8 @@
   }
 
   /* ================= ABAS ================= */
-  const ABAS = ['jogos', 'conferencia', 'simulador'];
+  // Simulador, Explorador de Lotes e Conferidor agora são seções sempre visíveis (âncoras da navegação
+  // principal); só o Explorador mantém abas internas (busca por número do lote ou por até 6 dezenas).
   const XABAS = ['numero', 'dezenas'];
   const TAB_ON = 'border-amber-400 text-amber-400';
   const TAB_OFF = 'border-transparent text-slate-400 hover:text-slate-200';
@@ -333,15 +326,7 @@
       tab.className = tab.className.replace(TAB_ON, '').replace(TAB_OFF, '').trim() + ' ' + (ativa ? TAB_ON : TAB_OFF);
     });
   }
-  function irParaAba(id) {
-    ativarAba(ABAS, 'tab-', 'aba-', id);
-    guardar('senamatch:aba', id);
-  }
   const irParaExplorador = (id) => ativarAba(XABAS, 'xtab-', 'xaba-', id);
-  $('lote-teste').querySelector('[role="tablist"]').addEventListener('click', (e) => {
-    const tab = e.target.closest('[data-aba]');
-    if (tab) irParaAba(tab.dataset.aba);
-  });
   $('explorador').querySelector('[role="tablist"]').addEventListener('click', (e) => {
     const tab = e.target.closest('[data-xaba]');
     if (tab) irParaExplorador(tab.dataset.xaba);
@@ -494,7 +479,6 @@
       <button type="button" id="btn-ver-jogos" class="min-h-[44px] rounded-xl border border-slate-600 px-4 text-sm font-semibold text-amber-300 hover:bg-slate-800">Ver nos meus jogos</button>` : ''}`;
     const ver = $('btn-ver-jogos');
     if (ver) ver.addEventListener('click', () => {
-      irParaAba('jogos');
       lista.children[premiados[0].i].scrollIntoView({ block: 'center' });
     });
   });
@@ -947,8 +931,6 @@
   atualizarLivre();
   atualizarFavoritas();
   irParaExplorador('numero');
-  const abaSalva = ler('senamatch:aba');
-  irParaAba(ABAS.includes(abaSalva) ? abaSalva : 'jogos');
   carregarCabecalho();
   carregarSorteios();
 })();
