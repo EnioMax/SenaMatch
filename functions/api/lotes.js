@@ -9,8 +9,10 @@
 
 // Módulo JS (não JSON): `with { type: 'json' }` quebra o esbuild do Pages e o import sem atributo quebra o Node.
 import catalogo from '../_data/lotes_catalogo.js';
+import { MAX_DEZENAS, lerDezenas, mascaraDeDezenas } from '../_lib/dezenas.js';
 
-const MAX_DEZENAS = 6;
+export { lerDezenas, mascaraDeDezenas };
+
 const MAX_SUGESTOES = 10;
 const MAX_EXATOS_D1 = 1000;
 
@@ -21,13 +23,6 @@ const json = (obj, status = 200) =>
   });
 
 const erro = (mensagem, status) => json({ ok: false, erro: mensagem }, status);
-
-export function lerDezenas(texto) {
-  const partes = texto.split(',').map((p) => p.trim());
-  if (partes.length > MAX_DEZENAS || partes.some((p) => !/^\d{1,2}$/.test(p))) return null;
-  const dezenas = [...new Set(partes.map(Number))];
-  return dezenas.every((d) => d >= 1 && d <= 60) ? dezenas.sort((a, b) => a - b) : null;
-}
 
 export function consultar(lotes, params) {
   const numero = params.get('numero');
@@ -51,11 +46,6 @@ export function consultar(lotes, params) {
   if (pontuados.length === 0) return erro('Nenhum lote compatível.', 404);
   const top = pontuados.sort((a, b) => b.acertos - a.acertos || a.numero - b.numero).slice(0, MAX_SUGESTOES);
   return json({ ok: true, match_exato: false, total: top.length, lotes: top });
-}
-
-// mascara_bits tem 60 bits (dezena d liga o bit d - 1), mais que os 53 bits exatos de um Number.
-export function mascaraDeDezenas(dezenas) {
-  return dezenas.reduce((m, d) => m | (1n << BigInt(d - 1)), 0n);
 }
 
 const lerDezenasUnicas = (texto) => texto.split(',').map(Number);

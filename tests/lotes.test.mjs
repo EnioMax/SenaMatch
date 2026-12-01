@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { DatabaseSync } from 'node:sqlite';
 import { consultar, lerDezenas, mascaraDeDezenas, onRequest, onRequestGet } from '../functions/api/lotes.js';
 import privado from '../functions/_data/lotes_catalogo.js';
+import { criarD1 } from './d1-mock.mjs';
 
 const chamar = async (consulta) => {
   const r = await onRequestGet({ request: new Request(`https://site.test/api/lotes${consulta}`) });
@@ -93,35 +92,6 @@ describe('GET /api/lotes', () => {
     assert.equal(r.status, 405);
   });
 });
-
-// Mock de D1 sobre SQLite real, com o schema.sql do projeto, para validar também o SQL das consultas.
-function criarD1(lotes) {
-  const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
-  const inserir = sqlite.prepare('INSERT INTO lotes (numero, dezenas_unicas, mascara_bits, hash_sha256, jogos, status) VALUES (?, ?, ?, ?, ?, ?)');
-  for (const l of lotes) {
-    inserir.run(l.numero, l.dezenas_unicas.map((d) => String(d).padStart(2, '0')).join(','), mascaraDeDezenas(l.dezenas_unicas), l.hash_sha256, JSON.stringify(l.jogos), l.status ?? 'disponivel');
-  }
-  const consultas = [];
-  const db = {
-    consultas,
-    prepare(sql) {
-      const stmt = sqlite.prepare(sql);
-      let args = [];
-      const api = {
-        bind(...a) {
-          args = a;
-          consultas.push({ sql, args });
-          return api;
-        },
-        first: async () => stmt.get(...args) ?? null,
-        all: async () => ({ results: stmt.all(...args) }),
-      };
-      return api;
-    },
-  };
-  return db;
-}
 
 const chamarD1 = async (db, consulta) => {
   const r = await onRequestGet({ request: new Request(`https://site.test/api/lotes${consulta}`), env: { DB: db } });

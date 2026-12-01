@@ -138,6 +138,29 @@
         <div id="resultado-conferencia" class="mt-4 hidden space-y-3" aria-live="polite"></div>
       </div>
 
+      <div class="space-y-4 rounded-2xl border border-emerald-600/50 bg-slate-900 p-4">
+        <div>
+          <h4 class="text-base font-semibold">Conferir no catálogo completo</h4>
+          <p class="mt-1 text-sm text-slate-300">Informe o número de um concurso <strong class="font-semibold">ou</strong> 6 dezenas e veja quantas quadras, quinas e senas teriam saído nos lotes disponíveis do SenaMatch.</p>
+        </div>
+        <form id="form-catalogo" novalidate class="space-y-3">
+          <div>
+            <label for="cat-concurso" class="mb-1 block text-sm text-slate-400">Número do concurso</label>
+            <input id="cat-concurso" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Ex.: 3083"
+              class="min-h-[48px] w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base focus:border-emerald-500 focus:outline-none">
+          </div>
+          <p class="text-center text-xs font-semibold uppercase tracking-wide text-slate-500" aria-hidden="true">ou</p>
+          <div>
+            <label for="cat-dezenas" class="mb-1 block text-sm text-slate-400">6 dezenas (de 01 a 60)</label>
+            <input id="cat-dezenas" type="text" inputmode="numeric" maxlength="24" autocomplete="off" placeholder="Ex.: 05 12 23 34 45 56"
+              class="min-h-[48px] w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base focus:border-emerald-500 focus:outline-none">
+          </div>
+          <button id="cat-conferir" type="submit"
+            class="min-h-[48px] w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] disabled:opacity-50 sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Conferir no catálogo</button>
+        </form>
+        <div id="cat-resultado" class="space-y-4" aria-live="polite"></div>
+      </div>
+
       <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
         <h4 class="mb-3 text-base font-semibold">Buscar concurso anterior</h4>
         <form id="form-busca" class="flex gap-2">
@@ -242,6 +265,7 @@
   /* ================= UTILITÁRIOS ================= */
   const $ = (id) => document.getElementById(id);
   const pad = (n) => String(n).padStart(2, '0');
+  const num = (v) => Number(v) || 0;   // números vindos da API: nunca entram no HTML sem passar por aqui
   const formatar = (d) => d.map(pad).join(' - ');
   const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const pct = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')}%`;
@@ -611,6 +635,89 @@
       <p class="mt-3 text-sm text-slate-300">${[6, 5, 4].map((q) => `${cont[q]} ${FAIXAS[q].toLowerCase()}${cont[q] === 1 ? '' : 's'}`).join(' · ')}</p>`;
   });
 
+  /* ================= CONFERIR NO CATÁLOGO COMPLETO (D1) ================= */
+  // Aceita "5 12 23", "05,12,23" etc.: devolve 6 dezenas distintas de 1 a 60, ou null
+  function lerSeisDezenas(texto) {
+    const partes = texto.split(/[^0-9]+/).filter(Boolean);
+    const dezenas = [...new Set(partes.map(Number))];
+    const ok = partes.length === 6 && dezenas.length === 6 && dezenas.every((d) => Number.isInteger(d) && d >= 1 && d <= 60);
+    return ok ? dezenas.sort((a, b) => a - b) : null;
+  }
+  const catAviso = (msg) => `<p class="rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-200" role="alert">${msg}</p>`;
+  const CLASSE_FAIXA = { 6: 'border-amber-400 bg-amber-400/10', 5: 'border-emerald-500/60 bg-emerald-950/40', 4: 'border-slate-700 bg-slate-950' };
+
+  function cartaoFaixa(f) {
+    const acertos = num(f.acertos), lotes = num(f.lotes), premiados = num(f.jogos_premiados);
+    const nome = FAIXAS[acertos] || '';
+    const amostra = (Array.isArray(f.amostra) ? f.amostra : []).map(num).filter((n) => n > 0);
+    const plural = (n, um, varios) => `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`;
+    return `<div class="rounded-xl border-2 p-3 ${CLASSE_FAIXA[acertos] || CLASSE_FAIXA[4]}">
+      <p class="text-sm font-extrabold ${acertos === 6 ? 'text-amber-300' : 'text-slate-100'}">${nome}</p>
+      <p class="mt-1 text-2xl font-extrabold">${plural(lotes, 'lote', 'lotes')}</p>
+      <p class="text-xs text-slate-400">${lotes ? `${plural(premiados, 'jogo premiado', 'jogos premiados')} no catálogo` : 'Nenhum lote disponível teve este resultado.'}</p>
+      ${amostra.length ? `<div class="mt-3 space-y-2">
+        <p class="text-xs font-semibold text-slate-300">Exemplos de lotes disponíveis:</p>
+        ${amostra.map((n) => `<a href="/go/whatsapp?t=lote&n=${n}" target="_blank" rel="noopener noreferrer"
+          class="flex min-h-[44px] items-center justify-between gap-2 rounded-lg border border-emerald-600 px-3 text-sm font-semibold text-emerald-300 transition-all duration-200 hover:bg-emerald-600 hover:text-white active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">
+          <span>Lote nº ${n.toLocaleString('pt-BR')}</span><span>Reservar no WhatsApp<span class="sr-only"> (abre em nova aba)</span></span></a>`).join('')}
+      </div>` : ''}
+    </div>`;
+  }
+
+  function mostrarPlacar(c) {
+    const dezenas = (Array.isArray(c.dezenas) ? c.dezenas : []).map(num);
+    const faixas = (Array.isArray(c.placar) ? c.placar : []).filter((f) => FAIXAS[num(f.acertos)]);
+    const titulo = c.concurso ? `Concurso ${num(c.concurso.numero)}${/^\d{2}\/\d{2}\/\d{4}$/.test(c.concurso.data) ? ' · ' + c.concurso.data : ''}` : 'Dezenas informadas';
+    const total = faixas.reduce((t, f) => t + num(f.lotes), 0);
+    $('cat-resultado').innerHTML = `
+      <div>
+        <p class="mb-2 text-sm text-slate-400">${titulo}</p>
+        <div class="flex flex-wrap gap-2">${dezenas.map(bolaSorteio).join('')}</div>
+      </div>
+      <p class="rounded-xl border px-4 py-3 text-sm font-semibold ${total ? 'border-amber-400/50 bg-amber-400/10 text-amber-200' : 'border-slate-700 bg-slate-950 text-slate-300'}">
+        ${total ? `Neste sorteio, ${total.toLocaleString('pt-BR')} ${total === 1 ? 'lote disponível teria' : 'lotes disponíveis teriam'} feito quadra, quina ou sena.` : 'Nenhum lote disponível teria feito quadra, quina ou sena neste sorteio.'}</p>
+      <div class="grid gap-3 sm:grid-cols-3">${faixas.map(cartaoFaixa).join('')}</div>
+      <p class="text-xs text-slate-500">Cada lote é contado uma vez, na faixa do seu melhor jogo. Os jogos completos só são liberados após a confirmação do pagamento. Resultado histórico: não indica resultados futuros, e nenhum lote aumenta a chance de acerto.</p>`;
+  }
+
+  let pedidoCatalogo = 0;
+  // Os dois campos são alternativos: digitar em um limpa o outro
+  $('cat-concurso').addEventListener('input', () => { $('cat-dezenas').value = ''; });
+  $('cat-dezenas').addEventListener('input', () => { $('cat-concurso').value = ''; });
+  $('form-catalogo').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const concurso = $('cat-concurso').value.trim();
+    const textoDezenas = $('cat-dezenas').value.trim();
+    const saida = $('cat-resultado');
+    const meu = ++pedidoCatalogo;
+    if ((concurso === '') === (textoDezenas === '')) { saida.innerHTML = catAviso('Preencha só um campo: o número do concurso ou as 6 dezenas.'); return; }
+    let consulta;
+    if (concurso !== '') {
+      if (!/^\d{1,5}$/.test(concurso) || Number(concurso) < 1) { saida.innerHTML = catAviso('Informe um número de concurso válido, como 3083.'); return; }
+      consulta = `concurso=${concurso}`;
+    } else {
+      const dezenas = lerSeisDezenas(textoDezenas);
+      if (!dezenas) { saida.innerHTML = catAviso('Informe 6 dezenas diferentes entre 01 e 60, como 05 12 23 34 45 56.'); return; }
+      consulta = `dezenas=${dezenas.map(pad).join(',')}`;
+    }
+    const botao = $('cat-conferir');
+    botao.disabled = true;
+    saida.innerHTML = '<p class="text-sm text-slate-400">Conferindo o catálogo… isso pode levar alguns segundos.</p>';
+    try {
+      const r = await fetch(`/api/conferir?${consulta}`);
+      let corpo = null;
+      try { corpo = await r.json(); } catch { /* resposta sem JSON */ }
+      if (meu !== pedidoCatalogo) return;
+      if (corpo?.ok) mostrarPlacar(corpo);
+      else if (r.status === 400 || r.status === 404) saida.innerHTML = catAviso(r.status === 404 ? 'Concurso não encontrado. Confira o número e tente de novo.' : 'Confira os dados informados e tente de novo.');
+      else saida.innerHTML = catAviso('Não foi possível conferir agora. Tente novamente em instantes.');
+    } catch {
+      if (meu === pedidoCatalogo) saida.innerHTML = catAviso('Não foi possível conferir agora. Verifique sua conexão e tente de novo.');
+    } finally {
+      botao.disabled = false;
+    }
+  });
+
   /* ================= EXPLORADOR DE LOTES EXCLUSIVOS ================= */
   const MAX_FAVORITAS = 6;
   const MAX_CARDS_EXATOS = 24;
@@ -621,7 +728,6 @@
     try { corpo = await r.json(); } catch { /* resposta sem JSON */ }
     return corpo;
   };
-  const num = (v) => Number(v) || 0;
 
   let pedidoInspecao = 0;
   async function inspecionar(numero, destacar = []) {

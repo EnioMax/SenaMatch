@@ -102,6 +102,7 @@ Ideias que melhoram o produto, para decidir e puxar para uma etapa conforme avan
 - [ ] Criar as páginas de **Política de Privacidade**, **Termos de uso** e **Reembolso** (com revisão jurídica)
 - [ ] Definir **domínio** próprio, razão social e CNPJ para o rodapé
 - [ ] Rate limit para `/api/leads` na Cloudflare (WAF), contra envios em massa
+- [ ] Rate limit para `/api/conferir` na Cloudflare (WAF): cada conferência nova lê o catálogo inteiro do D1 (milhões de linhas lidas)
 - [ ] Confirmação do e-mail (link enviado ao lead) antes de liberar o lote cortesia: hoje basta usar e-mail e WhatsApp novos para pedir outro
 - [ ] Trello lista até ~1.000 cartões por consulta: ao passar disso, mover os leads para um banco de dados
 - [ ] Instalar a análise de funil (visita → lead → compra) com consentimento de cookies, se aplicável

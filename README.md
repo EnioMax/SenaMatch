@@ -21,6 +21,7 @@ O repositório tem duas partes: o programa que gera os jogos e o site que vende 
 - O lote é de **5 jogos**, como no programa. A página do lote (`/meu-lote`) e o painel leem [`site/data/lotes_demo.js`](site/data/lotes_demo.js), gerado pelo núcleo com um **segredo fictício**: são jogos de demonstração, não os da venda. Regere com `tools/gerar_lotes_demo.py`.
 - O painel do gestor guarda dados no `localStorage` do navegador, sem autenticação: não use com dados reais.
 - Os resultados da página do lote são **oficiais**, vindos da API da Caixa por `/api/sorteios` (com cache de 10 min). O painel ainda usa concursos fictícios.
+- O **Conferidor no catálogo** (aba Conferidor de `meu-lote.html`) usa `GET /api/conferir?concurso=N` ou `?dezenas=01,02,03,04,05,06` ([`functions/api/conferir.js`](functions/api/conferir.js)): lê a tabela `lotes` do D1 (binding `DB`) em faixas de número, conta quadras, quinas e senas jogo a jogo e devolve só contagens e uma amostra de números de lotes, nunca os jogos. Sem o D1 responde 503. O resultado fica em cache por 5 min.
 
 ### Exclusão de jogos e catálogo de venda (regras v5)
 

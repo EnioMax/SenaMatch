@@ -2,7 +2,10 @@
 // GET /api/sorteios?concurso=3000 -> só esse concurso.
 // Resposta: { sorteios: [{ numero, data, dezenas: [6], premios: { 4, 5, 6 } }] }, do mais recente ao mais antigo.
 
-const CAIXA = 'https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena';
+import { buscarConcurso as buscar, normalizar } from '../_lib/caixa.js';
+
+export { normalizar };
+
 const MAX = 20;
 const CACHE_SEGUNDOS = 600;
 
@@ -12,27 +15,9 @@ const json = (obj, status = 200, cache = 'no-store') =>
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache },
   });
 
-export function normalizar(d) {
-  const dezenas = (d?.listaDezenas ?? []).map(Number).sort((a, b) => a - b);
-  const numero = Number(d?.numero);
-  if (!Number.isInteger(numero) || dezenas.length !== 6 || dezenas.some((n) => !(n >= 1 && n <= 60))) return null;
-  const premios = {};
-  for (const r of d.listaRateioPremio ?? []) {
-    const acertos = { 1: 6, 2: 5, 3: 4 }[r.faixa];
-    if (acertos) premios[acertos] = Number(r.valorPremio) || 0;
-  }
-  return { numero, data: String(d.dataApuracao ?? ''), dezenas, premios };
-}
-
 export function quantidade(valor) {
   const n = Number.parseInt(valor ?? '', 10);
   return Number.isInteger(n) && n >= 1 ? Math.min(n, MAX) : 10;
-}
-
-async function buscar(concurso, buscador) {
-  const r = await buscador(concurso ? `${CAIXA}/${concurso}` : CAIXA, { headers: { Accept: 'application/json' } });
-  if (!r.ok) throw new Error(`caixa ${r.status}`);
-  return normalizar(await r.json());
 }
 
 export async function obterSorteios(n, buscador = fetch) {
