@@ -48,7 +48,7 @@ const descricao = (l, quando) => [
   ...(l.utm ? [`**UTM:** source=${l.utm.source || '-'} · medium=${l.utm.medium || '-'} · campaign=${l.utm.campaign || '-'}`] : []),
   `**Maior de 18 anos:** sim`,
   `**Consentimento (lote e resultados por e-mail/WhatsApp):** sim, em ${quando}`,
-  `**Status:** lote cortesia pendente`,
+  `**Status:** acesso plataforma / lote de teste pendente`,
 ].join('\n');
 
 // Forma canônica do e-mail para comparar pessoas: ignora "+etiqueta" e, no Gmail, os pontos
@@ -118,7 +118,7 @@ export async function onRequestPost({ request, env }) {
       method: 'POST',
       body: JSON.stringify({
         idList: env.TRELLO_LIST_ID,
-        name: `${lead.nome} · lote cortesia`,
+        name: `${lead.nome} · acesso plataforma / lote de teste`,
         desc: descricao(lead, new Date().toISOString()),
         pos: 'top',
       }),

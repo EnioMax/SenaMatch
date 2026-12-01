@@ -21,7 +21,7 @@ Jornada alvo: anúncio no Instagram → landing (simulador, oferta e formulário
 
 ### Etapa 2 — Lead → confirmação → lote cortesia (núcleo do funil)
 
-- [x] Registrar `utm_source`, `utm_medium` e `utm_campaign` no lead (a landing lê da URL no envio; o cartão do Trello ganha a linha **UTM**; `origem` continua `landing-cortesia`)
+- [x] Registrar `utm_source`, `utm_medium` e `utm_campaign` no lead (a landing lê da URL no envio; o cartão do Trello ganha a linha **UTM**; `origem` agora é `landing-simulador`; o cartão se chama "acesso plataforma / lote de teste"; após o cadastro a landing grava `senamatch_lead_ok = '1'` no `localStorage` e leva a `/meu-lote.html`)
 - [ ] **(você)** Registrar o domínio e criar conta no serviço de e-mail (Resend ou Brevo); criar um KV na Cloudflare para os tokens
 - [ ] Gerar token por lead (uso único, com validade) e enviar o e-mail de confirmação
 - [ ] `GET /confirmar?t=...`: marcar o lead como confirmado e liberar o lote cortesia

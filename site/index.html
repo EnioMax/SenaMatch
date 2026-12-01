@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#020617">
-  <meta name="description" content="SenaMatch: lotes exclusivos de 5 jogos da Mega-Sena, entregues prontos para copiar e conferidos automaticamente a cada sorteio. Peça seu lote cortesia.">
-  <title>SenaMatch · Lotes exclusivos de jogos da Mega-Sena, conferidos por você</title>
+  <meta name="description" content="SenaMatch: lotes exclusivos de 5 jogos da Mega-Sena, com integridade verificável por SHA-256. Cadastre-se e tenha acesso imediato ao Simulador e à Vitrine Exclusiva.">
+  <title>SenaMatch · Simulador e Vitrine Exclusiva de lotes da Mega-Sena</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
@@ -36,29 +36,30 @@
     <!-- Hero -->
     <section class="mx-auto grid max-w-5xl items-center gap-10 px-4 py-12 md:grid-cols-2 md:py-20" aria-labelledby="titulo-hero">
       <div>
-        <h1 id="titulo-hero" class="text-4xl font-extrabold leading-tight sm:text-5xl">Seu lote exclusivo de jogos da Mega-Sena, conferido por nós a cada sorteio.</h1>
+        <h1 id="titulo-hero" class="text-4xl font-extrabold leading-tight sm:text-5xl">Teste a lógica matemática do SenaMatch na prática.</h1>
         <p class="mt-5 max-w-[60ch] text-base leading-relaxed text-slate-300 sm:text-lg">
-          Cada lote tem 5 jogos que <strong class="font-semibold text-white">nenhum outro cliente recebe</strong>. Você copia, aposta onde preferir e acompanha o resultado automaticamente.
+          Cadastre-se e tenha <strong class="font-semibold text-white">acesso imediato ao Simulador e à Vitrine Exclusiva</strong>: rode o <strong class="font-semibold text-white">Lote de Teste do Algoritmo</strong> e pesquise lotes exclusivos de 5 jogos, cada um com integridade verificável por SHA-256.
         </p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <a href="#cortesia" class="flex min-h-[56px] items-center justify-center rounded-xl bg-emerald-600 px-6 text-base font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Quero meu lote grátis</a>
+          <a href="#acesso" class="flex min-h-[56px] items-center justify-center rounded-xl bg-emerald-600 px-6 text-base font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Acessar o Simulador</a>
           <a href="#como-funciona" class="flex min-h-[56px] items-center justify-center rounded-xl px-4 text-base font-semibold text-amber-300 hover:text-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Ver como funciona</a>
         </div>
         <ul class="mt-6 space-y-1 text-sm text-slate-400">
           <li>Sem cartão de crédito. Leva menos de 1 minuto.</li>
-          <li>Um lote por pessoa. Só para maiores de 18 anos.</li>
+          <li>O acesso é para testar o algoritmo e pesquisar lotes. Não é um lote grátis para apostar. Só para maiores de 18 anos.</li>
         </ul>
       </div>
 
       <!-- Último sorteio (dados oficiais quando disponíveis) -->
-      <div class="rounded-2xl border border-amber-400/40 bg-slate-900 p-5" role="group" aria-labelledby="ultimo-titulo">
-        <h2 id="ultimo-titulo" class="text-base font-semibold">Último sorteio da Mega-Sena</h2>
+      <div class="rounded-2xl border-2 border-amber-400 bg-slate-900 p-6 shadow-lg shadow-amber-400/10" role="group" aria-labelledby="ultimo-titulo">
+        <p class="text-xs font-extrabold uppercase tracking-wide text-amber-400">Resultado oficial</p>
+        <h2 id="ultimo-titulo" class="mt-1 text-xl font-extrabold">Último sorteio da Mega-Sena</h2>
         <div id="ultimo-conteudo" class="mt-4">
           <p class="text-sm text-slate-300">Não foi possível carregar o último resultado agora. Confira no site oficial da Caixa.</p>
         </div>
-        <p class="mt-4 rounded-xl bg-slate-800/70 px-3 py-2 text-sm text-slate-300">É assim que a conferência funciona: após cada sorteio, comparamos as dezenas com todos os jogos do seu lote e mostramos quadras, quinas e senas.</p>
-        <a href="https://loterias.caixa.gov.br" target="_blank" rel="noopener noreferrer"
-           class="mt-4 flex min-h-[48px] items-center justify-center rounded-xl border border-slate-600 px-4 text-sm font-semibold text-amber-300 transition-all duration-200 hover:bg-slate-800 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Ver resultados no site da Caixa<span class="sr-only"> (abre em nova aba)</span></a>
+        <p class="mt-4 rounded-xl bg-slate-800/70 px-3 py-2 text-sm text-slate-300">No Simulador, as dezenas de cada sorteio são comparadas com os jogos do lote, e você vê quadras, quinas e senas.</p>
+        <a href="https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx" target="_blank" rel="noopener noreferrer"
+           class="mt-4 flex min-h-[48px] items-center justify-center rounded-xl border border-slate-600 px-4 text-sm font-semibold text-amber-300 transition-all duration-200 hover:bg-slate-800 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Ver resultados oficiais no portal Loterias CAIXA<span class="sr-only"> (abre em nova aba)</span></a>
         <p class="mt-2 text-xs text-slate-500">O site da Caixa pede confirmação de maioridade (18 anos ou mais).</p>
       </div>
     </section>
@@ -66,17 +67,17 @@
     <!-- Como funciona -->
     <section id="como-funciona" class="mx-auto max-w-5xl px-4 pb-12" aria-labelledby="titulo-como">
       <h2 id="titulo-como" class="mb-2 text-2xl font-extrabold">Como funciona</h2>
-      <p class="mb-6 max-w-[60ch] text-sm text-slate-400">Três passos, do pedido à conferência.</p>
+      <p class="mb-6 max-w-[60ch] text-sm text-slate-400">Três passos, do cadastro à conferência.</p>
       <ol class="grid gap-4 md:grid-cols-3">
         <li class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
           <span class="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-base font-extrabold text-slate-900" aria-hidden="true">1</span>
-          <h3 class="text-lg font-semibold">Receba seu lote</h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300">Peça o lote cortesia ou escolha um pacote. Seus jogos chegam na área do cliente e por e-mail.</p>
+          <h3 class="text-lg font-semibold">Cadastre-se e acesse</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-300">Informe nome, WhatsApp e e-mail e entre direto no Simulador e na Vitrine Exclusiva para testar o Lote de Teste do Algoritmo e pesquisar lotes.</p>
         </li>
         <li class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
           <span class="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-base font-extrabold text-slate-900" aria-hidden="true">2</span>
-          <h3 class="text-lg font-semibold">Aposte onde preferir</h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300">Copie os jogos com um toque e aposte na lotérica ou no app da Caixa. Marque o que já apostou, com barra de progresso.</p>
+          <h3 class="text-lg font-semibold">Escolha seu pacote</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-300">Gostou da vitrine? Os pacotes liberam os jogos do lote para copiar e apostar onde preferir, na lotérica ou no app da Caixa.</p>
         </li>
         <li class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
           <span class="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-base font-extrabold text-slate-900" aria-hidden="true">3</span>
@@ -89,8 +90,13 @@
 
     <!-- O que você recebe -->
     <section class="mx-auto max-w-5xl px-4 pb-12" aria-labelledby="titulo-func">
-      <h2 id="titulo-func" class="mb-5 text-2xl font-extrabold">O que você recebe</h2>
-      <div class="grid gap-4 md:grid-cols-3">
+      <h2 id="titulo-func" class="mb-5 text-2xl font-extrabold">Diferenciais técnicos</h2>
+      <div class="grid gap-4 md:grid-cols-2">
+        <article class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+          <svg class="mb-3 h-8 w-8 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+          <h3 class="text-lg font-semibold">Integridade SHA-256</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-300">Cada lote tem uma impressão digital SHA-256 calculada sobre os 5 jogos. Qualquer alteração nos jogos muda o hash, então você pode verificar que o lote não foi modificado.</p>
+        </article>
         <article class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
           <svg class="mb-3 h-8 w-8 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
           <h3 class="text-lg font-semibold">Lote exclusivo</h3>
@@ -112,7 +118,7 @@
     <!-- Pacotes -->
     <section id="pacotes" class="mx-auto max-w-5xl px-4 pb-12" aria-labelledby="titulo-pacotes">
       <h2 id="titulo-pacotes" class="mb-2 text-2xl font-extrabold">Pacotes</h2>
-      <p class="mb-6 max-w-[65ch] text-sm text-slate-400">A venda abre em breve. Quem pede o lote cortesia entra primeiro na lista, com o preço de lançamento. O valor das apostas na Caixa não está incluso: o preço abaixo é só pelo lote e pela conferência.</p>
+      <p class="mb-6 max-w-[65ch] text-sm text-slate-400">A venda abre em breve. Quem se cadastra no Simulador entra primeiro na lista, com o preço de lançamento. O valor das apostas na Caixa não está incluso: o preço abaixo é só pelo lote e pela conferência.</p>
       <div class="grid gap-4 md:grid-cols-3">
         <article class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-5">
           <h3 class="text-lg font-semibold">Avulso</h3>
@@ -145,7 +151,7 @@
           </ul>
         </article>
       </div>
-      <a href="#cortesia" class="mt-6 flex min-h-[56px] items-center justify-center rounded-xl bg-emerald-600 px-6 text-base font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 sm:inline-flex">Entrar na lista e ganhar o lote cortesia</a>
+      <a href="#acesso" class="mt-6 flex min-h-[56px] items-center justify-center rounded-xl bg-emerald-600 px-6 text-base font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 sm:inline-flex">Cadastrar e acessar o Simulador</a>
     </section>
 
     <!-- FAQ -->
@@ -165,8 +171,8 @@
           <p class="mt-2 text-sm leading-relaxed text-slate-300">Um lote é um conjunto numerado de 5 jogos. Depois que um lote é entregue a um cliente, ele não é vendido a mais ninguém. Seus jogos podem coincidir com os de outras pessoas que escolheram os mesmos números por conta própria, mas não com os de outro cliente do SenaMatch.</p>
         </details>
         <details class="group rounded-2xl border border-slate-800 bg-slate-900 p-4">
-          <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">O lote cortesia é mesmo grátis?<span class="text-amber-400 transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300">Sim. É um lote por pessoa, sem cartão de crédito. Em troca, pedimos seu e-mail e WhatsApp para entregar o lote e avisar o resultado. Você pode cancelar os avisos quando quiser. O valor para apostar na Caixa é por sua conta.</p>
+          <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">O que é o Lote de Teste do Algoritmo?<span class="text-amber-400 transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+          <p class="mt-2 text-sm leading-relaxed text-slate-300">É um lote de demonstração para você testar na prática a lógica matemática do SenaMatch no Simulador e conhecer a Vitrine Exclusiva. O cadastro é sem cartão de crédito, mas não é um lote grátis para apostar: os jogos para apostar fazem parte dos pacotes. Pedimos seu e-mail e WhatsApp para liberar o acesso e avisar os resultados, e você pode cancelar os avisos quando quiser.</p>
         </details>
         <details class="group rounded-2xl border border-slate-800 bg-slate-900 p-4">
           <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Como acesso meus lotes depois?<span class="text-amber-400 transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
@@ -176,16 +182,17 @@
     </section>
 
     <!-- Captação -->
-    <section id="cortesia" class="mx-auto max-w-5xl px-4 pb-12" aria-labelledby="titulo-lead">
+    <section id="acesso" class="mx-auto max-w-5xl px-4 pb-12" aria-labelledby="titulo-lead">
       <div class="grid gap-8 rounded-2xl border border-emerald-400/40 bg-slate-900 p-6 md:grid-cols-2 md:p-8">
         <div>
-          <h2 id="titulo-lead" class="text-2xl font-extrabold sm:text-3xl">Peça seu lote cortesia</h2>
-          <p class="mt-3 max-w-[50ch] text-base leading-relaxed text-slate-300">Receba 5 jogos exclusivos para o próximo concurso e veja a conferência depois do sorteio, sem pagar nada.</p>
+          <h2 id="titulo-lead" class="text-2xl font-extrabold sm:text-3xl">Acesso ao Simulador e à Vitrine Exclusiva</h2>
+          <p class="mt-3 max-w-[50ch] text-base leading-relaxed text-slate-300">Cadastre-se e entre na hora para testar a lógica matemática do SenaMatch com o Lote de Teste do Algoritmo e pesquisar lotes exclusivos na vitrine.</p>
           <ul class="mt-5 space-y-2 text-sm text-slate-300">
-            <li>1 lote numerado, só seu</li>
-            <li>Conferência automática do resultado</li>
+            <li>Acesso imediato ao Simulador</li>
+            <li>Pesquisa de lotes exclusivos por dezenas</li>
             <li>Preço de lançamento nos pacotes</li>
           </ul>
+          <p class="mt-4 text-xs text-slate-500">O Lote de Teste do Algoritmo é para testar a lógica. Não é um lote gratuito para apostar.</p>
         </div>
 
         <form id="form-lead" novalidate class="space-y-4" aria-describedby="lead-status">
@@ -224,15 +231,15 @@
           <div>
             <label class="flex min-h-[44px] items-start gap-3 text-sm text-slate-300">
               <input id="lead-consent" name="consentimento" type="checkbox" required class="mt-1 h-5 w-5 shrink-0 accent-emerald-500">
-              <span>Concordo em receber meu lote e os resultados por e-mail e WhatsApp, conforme a <a href="#privacidade" class="font-semibold text-amber-300 underline">política de privacidade</a>. Posso cancelar quando quiser.</span>
+              <span>Concordo em receber o acesso e os resultados por e-mail e WhatsApp, conforme a <a href="#privacidade" class="font-semibold text-amber-300 underline">política de privacidade</a>. Posso cancelar quando quiser.</span>
             </label>
             <p id="erro-consent" class="mt-1 hidden text-sm text-red-300" role="alert"></p>
           </div>
 
           <button id="lead-enviar" type="submit"
-            class="flex min-h-[56px] w-full items-center justify-center rounded-xl bg-emerald-600 px-6 text-base font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Quero meu lote grátis</button>
+            class="flex min-h-[56px] w-full items-center justify-center rounded-xl bg-emerald-600 px-6 text-base font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Liberar meu acesso ao Simulador</button>
           <p id="lead-status" class="hidden rounded-xl px-4 py-3 text-sm" role="status" aria-live="polite" tabindex="-1"></p>
-          <p class="text-xs text-slate-500">Não enviamos spam. Seus dados são usados só para entregar o lote e avisar os resultados.</p>
+          <p class="text-xs text-slate-500">Não enviamos spam. Seus dados são usados só para liberar o acesso e avisar os resultados.</p>
         </form>
       </div>
     </section>
@@ -249,7 +256,7 @@
 
     <section id="privacidade" class="mx-auto max-w-5xl px-4 pb-12" aria-labelledby="titulo-priv">
       <h2 id="titulo-priv" class="text-base font-semibold">Privacidade</h2>
-      <p class="mt-2 max-w-[70ch] text-sm leading-relaxed text-slate-400">Usamos nome, e-mail e WhatsApp apenas para entregar seu lote, avisar os resultados e, se você concordou, enviar ofertas do SenaMatch. Esses dados ficam guardados em uma ferramenta de gestão (Trello), que pode armazená-los fora do Brasil. Você pode pedir a exclusão dos seus dados ou cancelar os avisos a qualquer momento. A política de privacidade completa será publicada antes da abertura das vendas.</p>
+      <p class="mt-2 max-w-[70ch] text-sm leading-relaxed text-slate-400">Usamos nome, e-mail e WhatsApp apenas para liberar seu acesso ao Simulador, avisar os resultados e, se você concordou, enviar ofertas do SenaMatch. Esses dados ficam guardados em uma ferramenta de gestão (Trello), que pode armazená-los fora do Brasil. Você pode pedir a exclusão dos seus dados ou cancelar os avisos a qualquer momento. A política de privacidade completa será publicada antes da abertura das vendas.</p>
     </section>
   </main>
 
@@ -262,7 +269,7 @@
 
   <!-- CTA fixo no celular; some quando o formulário está visível -->
   <div id="cta-fixo" class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-slate-950/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-200 sm:hidden">
-    <a href="#cortesia" class="flex min-h-[52px] items-center justify-center rounded-xl bg-emerald-600 px-6 text-base font-semibold text-white active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Quero meu lote grátis</a>
+    <a href="#acesso" class="flex min-h-[52px] items-center justify-center rounded-xl bg-emerald-600 px-6 text-base font-semibold text-white active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Acessar o Simulador</a>
   </div>
 
   <script>
@@ -304,8 +311,8 @@
       if (v.nome.length < 2) erros.nome = 'Informe seu nome.';
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) erros.email = 'Informe um e-mail válido, como voce@exemplo.com.';
       if (!/^[1-9]\d9?\d{8}$/.test(v.whatsapp)) erros.whatsapp = 'Informe o WhatsApp com DDD, por exemplo (11) 91234-5678.';
-      if (!form.elements.maior18.checked) erros.maior18 = 'O lote é só para maiores de 18 anos.';
-      if (!form.elements.consentimento.checked) erros.consentimento = 'Precisamos da sua concordância para enviar o lote.';
+      if (!form.elements.maior18.checked) erros.maior18 = 'O acesso é só para maiores de 18 anos.';
+      if (!form.elements.consentimento.checked) erros.consentimento = 'Precisamos da sua concordância para liberar o acesso.';
       return { v, erros };
     }
     function mostrarErros(erros) {
@@ -333,19 +340,26 @@
       mostrarErros(erros);
       const primeiro = Object.keys(erros)[0];
       if (primeiro) { campos[primeiro].el.focus(); return; }
-      const lead = { nome: v.nome, email: v.email, whatsapp: v.whatsapp, maior18: true, consentimento: true, origem: 'landing-cortesia', utm: lerUtm(), site: form.elements.site.value };
+      const lead = { nome: v.nome, email: v.email, whatsapp: v.whatsapp, maior18: true, consentimento: true, origem: 'landing-simulador', utm: lerUtm(), site: form.elements.site.value };
       botao.disabled = true;
       botao.textContent = 'Enviando…';
+      let liberado = false;
       try {
         const r = await fetch(LEADS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) });
-        if (!r.ok) throw new Error('http ' + r.status);
-        aviso('Pedido recebido! Quando seu lote cortesia for liberado, avisaremos pelo e-mail e pelo WhatsApp informados. O lote cortesia é um por pessoa: se estes dados já foram usados, o lote anterior continua valendo.', true);
+        if (!r.ok || (await r.json()).ok !== true) throw new Error('http ' + r.status);
+        // A API também responde ok quando o lead já estava cadastrado: nos dois casos o acesso é liberado
+        liberado = true;
+        try { localStorage.setItem('senamatch_lead_ok', '1'); } catch { /* navegador sem armazenamento: segue para o simulador */ }
+        aviso('Acesso liberado! Levando você ao Simulador…', true);
         form.reset();
+        location.href = '/meu-lote.html';
       } catch {
         aviso('Não conseguimos enviar agora. Seus dados continuam no formulário: tente de novo em instantes.', false);
       } finally {
-        botao.disabled = false;
-        botao.textContent = 'Quero meu lote grátis';
+        if (!liberado) {
+          botao.disabled = false;
+          botao.textContent = 'Liberar meu acesso ao Simulador';
+        }
       }
     });
     form.addEventListener('input', (e) => {
@@ -363,7 +377,7 @@
 
     // Esconde o CTA fixo enquanto o formulário aparece na tela
     const cta = document.getElementById('cta-fixo');
-    const alvo = document.getElementById('cortesia');
+    const alvo = document.getElementById('acesso');
     if (cta && alvo && 'IntersectionObserver' in window) {
       new IntersectionObserver(([en]) => { cta.style.transform = en.isIntersecting ? 'translateY(100%)' : ''; }, { threshold: 0.15 }).observe(alvo);
     }

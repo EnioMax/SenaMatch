@@ -78,7 +78,7 @@ Segurança: rate limit em `/leads` e `/auth/*`, CORS restrito ao domínio, token
 
 ## 7. Landing page (fase 1)
 
-Meta única: **capturar o lead via lote cortesia**. Estrutura: hero com CTA → último sorteio (prova de conferência) → como funciona (3 passos) → o que você recebe → pacotes (em breve, com a lista de espera) → FAQ (inclusive o que o produto não faz) → formulário de lead → jogo responsável e rodapé legal. Implementada em [`site/index.html`](../site/index.html).
+Meta única: **capturar o lead com acesso ao Simulador e à Vitrine Exclusiva (Lote de Teste do Algoritmo, sem prometer lote gratuito para apostar)**. Estrutura: hero com CTA → último resultado oficial da Mega-Sena, com link para o portal da Caixa → como funciona (3 passos) → diferenciais técnicos (exclusividade e integridade SHA-256) → pacotes (em breve, com a lista de espera) → FAQ (inclusive o que o produto não faz) → formulário de lead → jogo responsável e rodapé legal. Implementada em [`site/index.html`](../site/index.html).
 
 Pendências técnicas da landing: configurar os secrets do Trello na Cloudflare (ver [CHECKLIST_DESENVOLVIMENTO.md](./CHECKLIST_DESENVOLVIMENTO.md)), trocar o Tailwind CDN por build, publicar política de privacidade e termos, e instalar a análise de funil (visita → lead → compra). Os dados pessoais ficam no Trello (servidores possivelmente fora do Brasil): isso consta no aviso de privacidade e deve ser revisado juridicamente.
 

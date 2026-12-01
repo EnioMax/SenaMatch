@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import { onRequest, onRequestPost, validarLead } from '../functions/api/leads.js';
 
 const ENV = { TRELLO_KEY: 'k', TRELLO_TOKEN: 't', TRELLO_LIST_ID: 'lista1' };
-const LEAD = { nome: 'Maria Silva', email: 'Maria@Exemplo.com', whatsapp: '(11) 91234-5678', maior18: true, consentimento: true, origem: 'landing-cortesia' };
+const LEAD = { nome: 'Maria Silva', email: 'Maria@Exemplo.com', whatsapp: '(11) 91234-5678', maior18: true, consentimento: true, origem: 'landing-simulador' };
 
 const pedido = (corpo, headers = {}) =>
   new Request('https://site.test/api/leads', {
@@ -67,6 +67,8 @@ describe('POST /api/leads', () => {
     const dados = JSON.parse(criar.init.body);
     assert.equal(dados.idList, 'lista1');
     assert.match(dados.desc, /\*\*E-mail:\*\* maria@exemplo\.com\n/);
+    assert.equal(dados.name, 'Maria Silva · acesso plataforma / lote de teste');
+    assert.match(dados.desc, /\*\*Status:\*\* acesso plataforma \/ lote de teste pendente/);
     assert.match(criar.init.headers.Authorization, /oauth_consumer_key="k", oauth_token="t"/);
     assert.ok(chamadas.every((c) => !c.url.includes('token=') && !c.url.includes('key=')));
   });
@@ -74,7 +76,7 @@ describe('POST /api/leads', () => {
     const utm = { source: 'Instagram', medium: 'cpc', campaign: 'mega-virada' };
     await onRequestPost({ request: pedido({ ...LEAD, utm }), env: ENV });
     const dados = JSON.parse(chamadas.find((c) => c.init.method === 'POST').init.body);
-    assert.match(dados.desc, /\*\*Origem:\*\* landing-cortesia\n\*\*UTM:\*\* source=instagram · medium=cpc · campaign=mega-virada\n/);
+    assert.match(dados.desc, /\*\*Origem:\*\* landing-simulador\n\*\*UTM:\*\* source=instagram · medium=cpc · campaign=mega-virada\n/);
 
     chamadas.length = 0;
     cartoes = [{ desc: '**E-mail:** outra@pessoa.com\n**UTM:** source=whatsapp · medium=- · campaign=-\n' }];
