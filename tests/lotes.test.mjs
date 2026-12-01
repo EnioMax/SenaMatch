@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { consultar, lerDezenas, mascaraDeDezenas, onRequest, onRequestGet } from '../functions/api/lotes.js';
+import privado from '../functions/_data/lotes_catalogo.js';
 
-const privado = JSON.parse(readFileSync(new URL('../functions/_data/lotes_catalogo.json', import.meta.url), 'utf8'));
 const chamar = async (consulta) => {
   const r = await onRequestGet({ request: new Request(`https://site.test/api/lotes${consulta}`) });
   const texto = await r.text();

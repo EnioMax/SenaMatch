@@ -1,6 +1,6 @@
 """Gera dois arquivos de lotes de 5 jogos calculados pelo núcleo do programa (nucleo.py):
   - site/data/lotes_demo.js (público, 60 lotes, só demonstração do site estático);
-  - functions/_data/lotes_catalogo.json (privado, lido só pelo backend em functions/api/lotes.js; 500 lotes).
+  - functions/_data/lotes_catalogo.js (privado, lido só pelo backend em functions/api/lotes.js; 500 lotes).
 
 É só para demonstração do site estático: usa um segredo FICTÍCIO e as âncoras padrão,
 então estes jogos NÃO são os da venda. O segredo de produção nunca deve aparecer neste repositório.
@@ -27,7 +27,7 @@ CODIGO_DEMO = "demo"
 QUANTIDADE = 60
 QUANTIDADE_CATALOGO = 500
 SAIDA = RAIZ / "site" / "data" / "lotes_demo.js"
-SAIDA_CATALOGO = RAIZ / "functions" / "_data" / "lotes_catalogo.json"
+SAIDA_CATALOGO = RAIZ / "functions" / "_data" / "lotes_catalogo.js"
 
 
 def hash_jogos(jogos: list[list[int]]) -> str:
@@ -57,7 +57,12 @@ def gerar_catalogo_privado(catalogo) -> None:
             }
         )
     SAIDA_CATALOGO.parent.mkdir(parents=True, exist_ok=True)
-    SAIDA_CATALOGO.write_text(json.dumps(lotes, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    SAIDA_CATALOGO.write_text(
+        "// Arquivo gerado por tools/gerar_lotes_demo.py. Não edite à mão.\n"
+        "// É JS (e não JSON) porque o esbuild do Pages e o Node não compartilham uma sintaxe de import de JSON.\n"
+        "export default " + json.dumps(lotes, ensure_ascii=False, separators=(",", ":")) + ";\n",
+        encoding="utf-8",
+    )
     print(f"{len(lotes)} lotes (privados) gravados em {SAIDA_CATALOGO.relative_to(RAIZ)}")
 
 

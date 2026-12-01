@@ -1,5 +1,5 @@
-// Cloudflare Pages Function: consulta segura do catálogo privado de lotes (functions/_data/lotes_catalogo.json).
-// O JSON é empacotado no código do servidor e nunca é servido como arquivo estático.
+// Cloudflare Pages Function: consulta segura do catálogo privado de lotes (functions/_data/lotes_catalogo.js).
+// O catálogo é empacotado no código do servidor e nunca é servido como arquivo estático.
 // GET /api/lotes?numero=N          -> { ok, lote: { numero, dezenas_unicas, hash_sha256 } }
 // GET /api/lotes?dezenas=05,12,23  -> até 6 dezenas. Se algum lote contém todas:
 //   { ok, match_exato: true, total, lotes: [{ numero, acertos, total_pedidas }] }
@@ -7,7 +7,8 @@
 // Com o binding D1 `DB`, a consulta usa a tabela `lotes` (status = 'disponivel'); sem ele, usa o catálogo JSON.
 // Os jogos montados (campo "jogos") jamais saem desta rota: só são liberados depois da compra.
 
-import catalogo from '../_data/lotes_catalogo.json';
+// Módulo JS (não JSON): `with { type: 'json' }` quebra o esbuild do Pages e o import sem atributo quebra o Node.
+import catalogo from '../_data/lotes_catalogo.js';
 
 const MAX_DEZENAS = 6;
 const MAX_SUGESTOES = 10;
