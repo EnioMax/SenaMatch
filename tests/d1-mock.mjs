@@ -13,6 +13,9 @@ export function criarD1(lotes) {
   const consultas = [];
   const db = {
     consultas,
+    // Repassa o SQL direto para o SQLite real: cláusulas com (mascara_bits & CAST(?N AS INTEGER)) = CAST(?N AS
+    // INTEGER) encadeadas em OR, como as 15 máscaras de 4 dezenas de /api/conferir, já funcionam sem tratamento
+    // especial aqui, pois `?N` referenciado mais de uma vez reaproveita o mesmo valor ligado por bind().
     prepare(sql) {
       const stmt = sqlite.prepare(sql);
       let args = [];

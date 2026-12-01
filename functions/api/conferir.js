@@ -7,8 +7,10 @@
 //   - jogos_premiados: quantidade de jogos (de qualquer lote disponível) com exatamente essa quantidade de acertos;
 //   - amostra: até 5 números de lotes da faixa. Os jogos montados jamais saem desta rota.
 //
-// Custo: a consulta lê todo o catálogo. Para não estourar o tempo de uma única query no D1, a leitura é dividida em
-// faixas de numero, e o resultado é guardado em cache (Cache API) por alguns minutos.
+// Custo: o catálogo tem milhões de lotes, e trazer a coluna `jogos` de todos eles (mesmo em faixas de numero)
+// estoura os 128 MB de RAM do Worker. Por isso o filtro "o lote tem alguma chance de Quadra/Quina/Sena?" é feito
+// pelo próprio D1 (SQLite), que não tem esse limite: só os lotes candidatos (com jogos) chegam ao Worker. O
+// resultado é guardado em cache (Cache API) por alguns minutos.
 
 import { buscarConcurso } from '../_lib/caixa.js';
 import { lerDezenas, mascaraDeDezenas } from '../_lib/dezenas.js';
@@ -19,8 +21,6 @@ const FAIXAS = [
   { acertos: 4, nome: 'Quadra' },
 ];
 const TAMANHO_AMOSTRA = 5;
-const LOTES_POR_CONSULTA = 500_000;
-const CONSULTAS_SIMULTANEAS = 4;
 const CACHE_SEGUNDOS = 300;
 
 const json = (obj, status = 200, cache = 'no-store') =>
@@ -31,62 +31,54 @@ const json = (obj, status = 200, cache = 'no-store') =>
 
 const erro = (mensagem, status) => json({ ok: false, erro: mensagem }, status);
 
-// Um lote só tem um jogo com 4+ acertos se o conjunto de dezenas do lote tiver ao menos 4 das 6 sorteadas
-// (pré-filtro por mascara_bits, sem popcount no SQLite: soma o bit de cada dezena sorteada). Só os candidatos
-// têm os jogos abertos e contados. NOT INDEXED força a leitura por faixa de numero (chave primária).
-function sqlDaFaixa(dezenas) {
-  const comuns = dezenas.map((d) => `((mascara_bits >> ${d - 1}) & 1)`).join(' + ');
-  return `
-WITH candidatos AS (
-  SELECT numero, jogos FROM lotes NOT INDEXED
-  WHERE numero BETWEEN ?3 AND ?4 AND status = 'disponivel' AND (${comuns}) >= 4
-), por_jogo AS (
-  SELECT c.numero,
-    (SELECT COUNT(*) FROM json_each(j.value) e WHERE (CAST(?1 AS INTEGER) >> (e.value - 1)) & 1) AS acertos
-  FROM candidatos c, json_each(c.jogos) j
-), por_lote AS (
-  SELECT numero, MAX(acertos) AS melhor,
-    SUM(acertos = 4) AS q4, SUM(acertos = 5) AS q5, SUM(acertos = 6) AS q6
-  FROM por_jogo WHERE acertos >= 4 GROUP BY numero
-), ranqueado AS (
-  SELECT numero, melhor,
-    ROW_NUMBER() OVER (PARTITION BY melhor ORDER BY numero) AS pos,
-    COUNT(*) OVER (PARTITION BY melhor) AS lotes_faixa,
-    SUM(q4) OVER () AS jogos4, SUM(q5) OVER () AS jogos5, SUM(q6) OVER () AS jogos6
-  FROM por_lote
-)
-SELECT numero, melhor, lotes_faixa, jogos4, jogos5, jogos6 FROM ranqueado WHERE pos <= ?2 ORDER BY melhor DESC, numero`;
+// Um lote só pode ter Quadra, Quina ou Sena se tiver, entre suas dezenas, pelo menos 4 das 6 sorteadas ao mesmo
+// tempo. Isso equivale a conter pelo menos uma das C(6,4) = 15 combinações de 4 dezenas do sorteio. Cada
+// combinação vira uma máscara de 60 bits (1 bit por dezena 01-60); o lote é candidato se (mascara_bits & máscara)
+// reproduzir a própria máscara para alguma delas.
+function mascarasDeQuatroDezenas(dezenas) {
+  const mascaras = [];
+  for (let a = 0; a < dezenas.length; a++)
+    for (let b = a + 1; b < dezenas.length; b++)
+      for (let c = b + 1; c < dezenas.length; c++)
+        for (let d = c + 1; d < dezenas.length; d++)
+          mascaras.push(mascaraDeDezenas([dezenas[a], dezenas[b], dezenas[c], dezenas[d]]));
+  return mascaras;
+}
+
+// mascara_bits tem 60 bits, mais que os 53 bits exatos de um Number: as máscaras são ligadas como texto e
+// convertidas com CAST(... AS INTEGER) dentro do SQL (como já faz /api/lotes), em vez de perder precisão em JS.
+function sqlCandidatos(quantidadeMascaras) {
+  const condicoes = Array.from({ length: quantidadeMascaras }, (_, i) => {
+    const p = i + 1;
+    return `(mascara_bits & CAST(?${p} AS INTEGER)) = CAST(?${p} AS INTEGER)`;
+  }).join(' OR ');
+  return `SELECT numero, jogos FROM lotes WHERE status = 'disponivel' AND (${condicoes})`;
+}
+
+function contarAcertos(jogo, mascara) {
+  let acertos = 0;
+  for (const dezena of jogo) if ((mascara >> BigInt(dezena - 1)) & 1n) acertos++;
+  return acertos;
 }
 
 export async function conferirCatalogo(db, dezenas) {
-  const mascara = mascaraDeDezenas(dezenas).toString();
-  const sql = sqlDaFaixa(dezenas);
-  const maior = (await db.prepare("SELECT MAX(numero) AS maior FROM lotes WHERE status = 'disponivel'").first())?.maior ?? 0;
-
-  const faixas = [];
-  for (let inicio = 1; inicio <= maior; inicio += LOTES_POR_CONSULTA) faixas.push([inicio, inicio + LOTES_POR_CONSULTA - 1]);
+  const mascara = mascaraDeDezenas(dezenas);
+  const mascaras = mascarasDeQuatroDezenas(dezenas).map((m) => m.toString());
+  const { results } = await db.prepare(sqlCandidatos(mascaras.length)).bind(...mascaras).all();
 
   const placar = new Map(FAIXAS.map((f) => [f.acertos, { ...f, lotes: 0, jogos_premiados: 0, amostra: [] }]));
-  for (let i = 0; i < faixas.length; i += CONSULTAS_SIMULTANEAS) {
-    const resultados = await Promise.all(
-      faixas.slice(i, i + CONSULTAS_SIMULTANEAS).map(([de, ate]) =>
-        db.prepare(sql).bind(mascara, TAMANHO_AMOSTRA, de, ate).all(),
-      ),
-    );
-    for (const { results } of resultados) {
-      if (results.length === 0) continue;
-      placar.get(4).jogos_premiados += results[0].jogos4;
-      placar.get(5).jogos_premiados += results[0].jogos5;
-      placar.get(6).jogos_premiados += results[0].jogos6;
-      const contados = new Set();
-      for (const linha of results) {
-        const faixa = placar.get(linha.melhor);
-        if (!contados.has(linha.melhor)) {
-          contados.add(linha.melhor);
-          faixa.lotes += linha.lotes_faixa;
-        }
-        faixa.amostra.push(linha.numero);
-      }
+  for (const linha of results) {
+    let melhor = 0;
+    for (const jogo of JSON.parse(linha.jogos)) {
+      const acertos = contarAcertos(jogo, mascara);
+      if (acertos < 4) continue;
+      placar.get(acertos).jogos_premiados += 1;
+      if (acertos > melhor) melhor = acertos;
+    }
+    if (melhor >= 4) {
+      const faixa = placar.get(melhor);
+      faixa.lotes += 1;
+      faixa.amostra.push(linha.numero);
     }
   }
   for (const faixa of placar.values()) faixa.amostra = faixa.amostra.sort((a, b) => a - b).slice(0, TAMANHO_AMOSTRA);

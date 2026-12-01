@@ -68,7 +68,18 @@ describe('GET /api/conferir com D1', () => {
     assert.deepEqual(quadra.amostra, [93, 94, 95, 96, 97]);
   });
 
-  it('só considera lotes disponíveis e soma lotes em faixas diferentes de numero', async () => {
+  it('faz uma única consulta ao D1, filtrando pelas 15 máscaras de 4 dezenas (sem varrer o catálogo em faixas)', async () => {
+    const db = criarD1([lote(1, [SORTEIO, ...NEUTRO.slice(1)]), lote(2, NEUTRO)]);
+    await chamar('?dezenas=01,02,03,04,05,06', { DB: db });
+    assert.equal(db.consultas.length, 1);
+    const { sql, args } = db.consultas[0];
+    assert.match(sql, /^SELECT numero, jogos FROM lotes WHERE status = 'disponivel' AND \(/);
+    assert.equal((sql.match(/\(mascara_bits & CAST\(\?\d+ AS INTEGER\)\) = CAST\(\?\d+ AS INTEGER\)/g) || []).length, 15);
+    assert.equal((sql.match(/\bOR\b/g) || []).length, 14);
+    assert.equal(args.length, 15); // C(6,4) = 15 combinações de 4 dezenas, cada máscara ligada uma única vez
+  });
+
+  it('só considera lotes disponíveis e soma lotes com números de catálogo bem distantes entre si', async () => {
     const premiado = [SORTEIO, ...NEUTRO.slice(1)];
     const lotes = [lote(7, premiado), lote(499_999, premiado), lote(500_000, premiado), lote(500_001, premiado), lote(1_700_000, premiado), lote(8, premiado, 'vendido')];
     const { corpo } = await chamar('?dezenas=01,02,03,04,05,06', { DB: criarD1(lotes) });
