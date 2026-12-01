@@ -720,7 +720,7 @@
 
   /* ================= EXPLORADOR DE LOTES EXCLUSIVOS ================= */
   const MAX_FAVORITAS = 6;
-  const MAX_CARDS_EXATOS = 24;
+  const LOTES_POR_PAGINA = 24;
   const BOLA_LOTE = 'flex h-10 w-10 items-center justify-center rounded-full text-base font-extrabold sm:h-11 sm:w-11';
   const consultarLotes = async (consulta) => {
     const r = await fetch(`/api/lotes?${consulta}`);
@@ -816,6 +816,52 @@
       <span class="block text-xs font-semibold ${exato ? 'text-emerald-300' : 'text-amber-300'}">${exato ? `100% das dezenas (${l.acertos} de ${l.total_pedidas})` : `${l.acertos} de ${l.total_pedidas} dezenas`}</span>
     </button>`;
 
+  let lotesEncontrados = [];
+  let buscaExata = false;
+  let paginaAtual = 1;
+
+  function renderizarPaginaLotes(rolar = false) {
+    const box = $('fav-resultado');
+    const total = lotesEncontrados.length;
+    const totalPaginas = Math.ceil(total / LOTES_POR_PAGINA);
+    const inicio = (paginaAtual - 1) * LOTES_POR_PAGINA;
+    const fim = Math.min(inicio + LOTES_POR_PAGINA, total);
+    const mostrados = lotesEncontrados.slice(inicio, fim);
+
+    box.innerHTML = `
+      <p class="rounded-xl border ${buscaExata ? 'border-emerald-500/50 bg-emerald-950/40 text-emerald-200' : 'border-slate-700 bg-slate-950 text-slate-300'} px-4 py-3 text-sm font-semibold">
+        ${buscaExata
+          ? `${total === 1 ? '1 lote tem' : `${total.toLocaleString('pt-BR')} lotes têm`} todas as suas ${ultimaBusca.length === 1 ? 'dezena' : ultimaBusca.length + ' dezenas'} juntas (100%).`
+          : `Nenhum lote tem todas as dezenas juntas. Estes são os ${total.toLocaleString('pt-BR')} com mais dezenas em comum:`}</p>
+      <div class="grid grid-cols-4 gap-2">${mostrados.map((l) => cartaoLote(l, buscaExata)).join('')}</div>
+      <p class="text-xs text-slate-400">Mostrando ${inicio + 1}–${fim} de ${total.toLocaleString('pt-BR')} lotes.</p>
+      <nav class="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-950 p-3" aria-label="Paginação dos lotes">
+        <button type="button" data-pagina-acao="anterior" ${paginaAtual === 1 ? 'disabled' : ''}
+          class="min-h-[44px] rounded-xl border border-slate-600 px-3 text-sm font-semibold hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40">← Anterior</button>
+        <label class="flex items-center gap-2 text-sm text-slate-300">
+          Página
+          <input id="pagina-lotes" type="number" min="1" max="${totalPaginas}" inputmode="numeric" value="${paginaAtual}"
+            class="h-11 w-20 rounded-xl border border-slate-600 bg-slate-900 px-3 text-center text-base focus:border-emerald-500 focus:outline-none">
+        </label>
+        <span class="text-sm text-slate-300">de ${totalPaginas.toLocaleString('pt-BR')}</span>
+        <button type="button" data-pagina-acao="ir"
+          class="min-h-[44px] rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-500">Ir</button>
+        <button type="button" data-pagina-acao="proxima" ${paginaAtual === totalPaginas ? 'disabled' : ''}
+          class="min-h-[44px] rounded-xl border border-slate-600 px-3 text-sm font-semibold hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40">Próxima →</button>
+      </nav>
+      <p class="text-xs text-slate-400">Toque em um lote para ver as dezenas dele.</p>`;
+
+    if (rolar) box.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function mudarPaginaLotes(pagina) {
+    const totalPaginas = Math.ceil(lotesEncontrados.length / LOTES_POR_PAGINA);
+    const numero = Number(pagina);
+    if (!Number.isInteger(numero) || totalPaginas === 0) return;
+    paginaAtual = Math.min(Math.max(numero, 1), totalPaginas);
+    renderizarPaginaLotes(true);
+  }
+
   $('fav-buscar').addEventListener('click', async () => {
     const box = $('fav-resultado');
     const pedidas = [...favoritas].sort((a, b) => a - b);
@@ -830,20 +876,29 @@
       box.innerHTML = `<p class="text-sm text-amber-300">${nenhum ? 'Nenhum lote tem essas dezenas. Tente outras.' : 'Não foi possível buscar os lotes agora. Tente novamente em instantes.'}</p>`;
       return;
     }
-    const exato = corpo.match_exato === true;
-    const mostrados = exato ? corpo.lotes.slice(0, MAX_CARDS_EXATOS) : corpo.lotes;
-    box.innerHTML = `
-      <p class="rounded-xl border ${exato ? 'border-emerald-500/50 bg-emerald-950/40 text-emerald-200' : 'border-slate-700 bg-slate-950 text-slate-300'} px-4 py-3 text-sm font-semibold">
-        ${exato
-          ? `${corpo.total === 1 ? '1 lote tem' : `${corpo.total} lotes têm`} todas as suas ${pedidas.length === 1 ? 'dezena' : pedidas.length + ' dezenas'} juntas (100%).`
-          : `Nenhum lote tem todas as dezenas juntas. Estes são os ${corpo.lotes.length} com mais dezenas em comum:`}</p>
-      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">${mostrados.map((l) => cartaoLote(l, exato)).join('')}</div>
-      ${exato && corpo.total > mostrados.length ? `<p class="text-xs text-slate-400">Mostrando ${mostrados.length} de ${corpo.total} lotes. Marque mais dezenas para refinar a busca.</p>` : ''}
-      <p class="text-xs text-slate-400">Toque em um lote para ver as dezenas dele.</p>`;
+    lotesEncontrados = Array.isArray(corpo.lotes) ? corpo.lotes : [];
+    buscaExata = corpo.match_exato === true;
+    paginaAtual = 1;
+    if (!lotesEncontrados.length) {
+      box.innerHTML = '<p class="text-sm text-amber-300">Nenhum lote tem essas dezenas. Tente outras.</p>';
+      return;
+    }
+    renderizarPaginaLotes();
   });
   $('fav-resultado').addEventListener('click', (e) => {
+    const pagina = e.target.closest('[data-pagina-acao]');
+    if (pagina) {
+      const acao = pagina.dataset.paginaAcao;
+      if (acao === 'anterior') mudarPaginaLotes(paginaAtual - 1);
+      else if (acao === 'proxima') mudarPaginaLotes(paginaAtual + 1);
+      else if (acao === 'ir') mudarPaginaLotes($('pagina-lotes').value);
+      return;
+    }
     const b = e.target.closest('[data-lote]');
     if (b) inspecionar(Number(b.dataset.lote), ultimaBusca);
+  });
+  $('fav-resultado').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.id === 'pagina-lotes') mudarPaginaLotes(e.target.value);
   });
 
   /* ================= RESULTADOS REAIS ================= */
