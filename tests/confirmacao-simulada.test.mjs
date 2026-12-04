@@ -121,7 +121,7 @@ describe('Simulação local de confirmação e lote fictício', () => {
 
   it('rejeita dados inválidos antes de criar a mensagem simulada', () => {
     const sim = criarSimulacao();
-    assert.throws(() => sim.cadastrar({ ...leadDemo, consentimento: false }), /Cadastro inválido/);
+    assert.throws(() => sim.cadastrar({ ...leadDemo, maior18: false }), /Cadastro inválido/);
     assert.equal(sim.mensagens.length, 0);
   });
 });

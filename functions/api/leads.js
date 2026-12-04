@@ -33,8 +33,9 @@ export function validarLead(corpo) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { erro: 'email' };
   if (!/^[1-9]\d9?\d{8}$/.test(whatsapp)) return { erro: 'whatsapp' };
   if (c.maior18 !== true) return { erro: 'maior18' };
-  if (c.consentimento !== true) return { erro: 'consentimento' };
-  const lead = { nome, email, whatsapp, origem: limpar(c.origem, 40) || 'landing' };
+  // Autorização de comunicações (marketing) é opcional: ausente = não autorizou; se vier, precisa ser booleano
+  if (c.consentimento !== undefined && typeof c.consentimento !== 'boolean') return { erro: 'consentimento' };
+  const lead = { nome, email, whatsapp, consentimento: c.consentimento === true, origem: limpar(c.origem, 40) || 'landing' };
   const utm = normalizarUtm(c.utm);
   if (utm) lead.utm = utm;
   return { lead };
@@ -47,7 +48,7 @@ const descricao = (l, quando) => [
   `**Origem:** ${l.origem}`,
   ...(l.utm ? [`**UTM:** source=${l.utm.source || '-'} · medium=${l.utm.medium || '-'} · campaign=${l.utm.campaign || '-'}`] : []),
   `**Maior de 18 anos:** sim`,
-  `**Consentimento (lote e resultados por e-mail/WhatsApp):** sim, em ${quando}`,
+  `**Autoriza comunicações (WhatsApp/e-mail):** ${l.consentimento ? `sim, em ${quando}` : 'não'}`,
   `**Status:** acesso plataforma / lote de teste pendente`,
 ].join('\n');
 

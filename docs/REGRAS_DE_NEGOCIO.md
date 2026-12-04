@@ -66,7 +66,7 @@ Referência: uma aposta simples da Mega-Sena custa R$ 6,00, então 5 jogos custa
 
 | Método e rota | Função |
 |---|---|
-| `POST /leads` (hoje `POST /api/leads`, função da Cloudflare) | Valida 18+, consentimento e honeypot, evita duplicar por e-mail e grava o lead como cartão no **Trello** (chave e token só como secrets). A alocação do lote cortesia entra na fase 3. |
+| `POST /leads` (hoje `POST /api/leads`, função da Cloudflare) | Valida 18+ (obrigatório) e honeypot, registra a autorização opcional de comunicações, evita duplicar por e-mail e grava o lead como cartão no **Trello** (chave e token só como secrets). A alocação do lote cortesia entra na fase 3. |
 | `POST /auth/link` e `GET /auth/verificar` | Link mágico. |
 | `GET /meus-lotes` | Lotes e jogos do cliente autenticado. |
 | `POST /pedidos` | Cria o pedido e a cobrança (Pix ou cartão). |

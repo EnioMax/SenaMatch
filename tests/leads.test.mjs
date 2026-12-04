@@ -19,13 +19,18 @@ describe('validarLead', () => {
     assert.equal(lead.email, 'maria@exemplo.com');
     assert.equal(lead.whatsapp, '11912345678');
   });
-  it('recusa campos inválidos e falta de consentimento ou maioridade', () => {
+  it('recusa campos inválidos, menores de idade e consentimento que não seja booleano', () => {
     assert.equal(validarLead({ ...LEAD, nome: ' ' }).erro, 'nome');
     assert.equal(validarLead({ ...LEAD, email: 'x@y' }).erro, 'email');
     assert.equal(validarLead({ ...LEAD, whatsapp: '123' }).erro, 'whatsapp');
     assert.equal(validarLead({ ...LEAD, maior18: false }).erro, 'maior18');
     assert.equal(validarLead({ ...LEAD, consentimento: 'true' }).erro, 'consentimento');
     assert.equal(validarLead(null).erro, 'nome');
+  });
+  it('trata o consentimento de comunicações como opcional', () => {
+    assert.equal(validarLead({ ...LEAD, consentimento: false }).lead.consentimento, false);
+    assert.equal(validarLead({ ...LEAD, consentimento: undefined }).lead.consentimento, false);
+    assert.equal(validarLead(LEAD).lead.consentimento, true);
   });
   it('tira quebras de linha para não injetar Markdown no cartão', () => {
     assert.equal(validarLead({ ...LEAD, nome: 'Ana\n**Status:** pago' }).lead.nome, 'Ana **Status:** pago');
@@ -127,7 +132,7 @@ describe('POST /api/leads', () => {
     assert.ok(chamadas.some((c) => c.init.method === 'POST'));
   });
   it('responde 400 para dados inválidos e não chama o Trello', async () => {
-    const r = await onRequestPost({ request: pedido({ ...LEAD, consentimento: false }), env: ENV });
+    const r = await onRequestPost({ request: pedido({ ...LEAD, maior18: false }), env: ENV });
     assert.equal(r.status, 400);
     assert.equal(chamadas.length, 0);
   });
