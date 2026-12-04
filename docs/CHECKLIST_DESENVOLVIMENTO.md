@@ -122,6 +122,10 @@ Ideias que melhoram o produto, para decidir e puxar para uma etapa conforme avan
 
 - [ ] **(cliente)** Escolher o gateway de pagamento (Mercado Pago, Asaas ou Stripe) e abrir a conta
 - [ ] Definir o **código global único** e as âncoras de venda, e guardar o `SENAMATCH_SECRET` em gerenciador de segredos (nunca no repositório)
+- [x] Catálogo v5 completo (4.176.479 lotes, código `593775`) carregado no D1 `senamatch-db`, com pacotes ZIP gerados (`tools/exportar_lotes_d1.py`)
+- [ ] **(você)** Habilitar o Cloudflare R2 no Dashboard e criar um bucket **privado** (sem acesso público nem domínio personalizado) para os 5 pacotes ZIP de jogos
+- [ ] Enviar os ZIPs ao R2 com `npx wrangler r2 object put <bucket>/<arquivo>.zip --file <arquivo>.zip --remote`, registrar o SHA-256 de cada pacote antes do envio (o `zipfile` grava a data atual, então regerar o ZIP muda o checksum) e conferir os objetos no Dashboard
+- [ ] Guardar o `lotes_carga_manifesto.json`, o `ancoras_padrao.json` e o `SENAMATCH_SECRET` fora do repositório (gerenciador de segredos); não repetir a carga completa do D1 depois das primeiras vendas (`INSERT OR REPLACE` restauraria `disponivel`)
 - [ ] Backend FastAPI reaproveitando `nucleo.py`: alocação aleatória e atômica de lotes do `Catalogo` (numeração própria; só jogos aprovados), sem repetir (`UNIQUE(numero_lote)`), registrando `REGRAS_VERSAO`
 - [ ] Banco de dados: clientes, pedidos, lotes vendidos e jogos apostados (modelo na seção 5 das regras)
 - [ ] Checkout Pix e cartão, com webhook assinado e idempotente

@@ -2,3 +2,4 @@
 .wrangler/
 node_modules/
 lotes_carga*.sql
+lotes_carga*.json
