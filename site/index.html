@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#020617">
-  <meta name="description" content="SenaMatch: lotes exclusivos de 5 jogos da Mega-Sena, com integridade verificável por SHA-256. Cadastre-se e tenha acesso imediato ao Simulador e à Vitrine Exclusiva.">
+  <meta name="description" content="SenaMatch: explore o Simulador e a Vitrine pública de demonstração com lotes de 5 jogos da Mega-Sena e integridade verificável por SHA-256.">
   <title>SenaMatch · Simulador e Vitrine Exclusiva de lotes da Mega-Sena</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +24,7 @@
 
   <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 pt-[env(safe-area-inset-top)] backdrop-blur">
     <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-      <a href="index.html" class="rounded-lg text-xl font-extrabold text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400">SenaMatch</a>
+      <a href="index.html" aria-label="SenaMatch — página inicial" class="rounded-lg text-xl font-extrabold tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-400"><span class="text-white">Sena</span><span class="text-amber-400">Match</span></a>
       <nav aria-label="Principal" class="hidden items-center gap-2 sm:flex">
         <a href="#como-funciona" class="flex min-h-[44px] items-center rounded-xl px-3 text-sm font-semibold text-slate-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Como funciona</a>
         <a href="#pacotes" class="flex min-h-[44px] items-center rounded-xl px-3 text-sm font-semibold text-slate-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Pacotes</a>
@@ -38,15 +38,15 @@
       <div>
         <h1 id="titulo-hero" class="text-4xl font-extrabold leading-tight sm:text-5xl">Teste a lógica matemática do SenaMatch na prática.</h1>
         <p class="mt-5 max-w-[60ch] text-base leading-relaxed text-slate-300 sm:text-lg">
-          Cadastre-se e tenha <strong class="font-semibold text-white">acesso imediato ao Simulador e à Vitrine Exclusiva</strong>: rode o <strong class="font-semibold text-white">Lote de Teste do Algoritmo</strong> e pesquise lotes exclusivos de 5 jogos, cada um com integridade verificável por SHA-256.
+          Informe seus dados para abrir o <strong class="font-semibold text-white">Simulador e a Vitrine de demonstração</strong>. Teste a lógica do SenaMatch e explore lotes de 5 jogos, com integridade verificável por SHA-256.
         </p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
           <a href="#acesso" class="flex min-h-[56px] items-center justify-center rounded-xl bg-emerald-600 px-6 text-base font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Acessar o Simulador</a>
           <a href="#como-funciona" class="flex min-h-[56px] items-center justify-center rounded-xl px-4 text-base font-semibold text-amber-300 hover:text-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Ver como funciona</a>
         </div>
         <ul class="mt-6 space-y-1 text-sm text-slate-400">
-          <li>Sem cartão de crédito. Leva menos de 1 minuto.</li>
-          <li>O acesso é para testar o algoritmo e pesquisar lotes. Não é um lote grátis para apostar. Só para maiores de 18 anos.</li>
+          <li>Sem cartão de crédito. O cadastro leva menos de 1 minuto.</li>
+          <li>Você verá um link para a demonstração pública. Não é um lote grátis para apostar. Só para maiores de 18 anos.</li>
         </ul>
       </div>
 
@@ -71,8 +71,8 @@
       <ol class="grid gap-4 md:grid-cols-3">
         <li class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
           <span class="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-base font-extrabold text-slate-900" aria-hidden="true">1</span>
-          <h3 class="text-lg font-semibold">Cadastre-se e acesse</h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300">Informe nome, WhatsApp e e-mail e entre direto no Simulador e na Vitrine Exclusiva para testar o Lote de Teste do Algoritmo e pesquisar lotes.</p>
+          <h3 class="text-lg font-semibold">Cadastre-se e abra a demonstração</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-300">Informe nome, e-mail e WhatsApp. Após o envio, um cartão mostra o link para abrir o Simulador e explorar a vitrine pública.</p>
         </li>
         <li class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
           <span class="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-base font-extrabold text-slate-900" aria-hidden="true">2</span>
@@ -175,8 +175,8 @@
           <p class="mt-2 text-sm leading-relaxed text-slate-300">É um lote de demonstração para você testar na prática a lógica matemática do SenaMatch no Simulador e conhecer a Vitrine Exclusiva. O cadastro é sem cartão de crédito, mas não é um lote grátis para apostar: os jogos para apostar fazem parte dos pacotes. Pedimos seu e-mail e WhatsApp para liberar o acesso e avisar os resultados, e você pode cancelar os avisos quando quiser.</p>
         </details>
         <details class="group rounded-2xl border border-slate-800 bg-slate-900 p-4">
-          <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Como acesso meus lotes depois?<span class="text-amber-400 transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
-          <p class="mt-2 text-sm leading-relaxed text-slate-300">Sem senha: você informa seu e-mail e enviamos um link de acesso. Na área do cliente você copia os jogos, baixa a lista e vê a conferência.</p>
+          <summary class="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Como acesso a demonstração?<span class="text-amber-400 transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+          <p class="mt-2 text-sm leading-relaxed text-slate-300">Depois do cadastro, a própria página mostra um link público para o Simulador e a Vitrine de demonstração. Clique em “Entrar na página principal agora” ou copie o endereço. Não enviamos link individual por e-mail ou WhatsApp neste fluxo.</p>
         </details>
       </div>
     </section>
@@ -186,9 +186,9 @@
       <div class="grid gap-8 rounded-2xl border border-emerald-400/40 bg-slate-900 p-6 md:grid-cols-2 md:p-8">
         <div>
           <h2 id="titulo-lead" class="text-2xl font-extrabold sm:text-3xl">Acesso ao Simulador e à Vitrine Exclusiva</h2>
-          <p class="mt-3 max-w-[50ch] text-base leading-relaxed text-slate-300">Cadastre-se e entre na hora para testar a lógica matemática do SenaMatch com o Lote de Teste do Algoritmo e pesquisar lotes exclusivos na vitrine.</p>
+          <p class="mt-3 max-w-[50ch] text-base leading-relaxed text-slate-300">Informe seus dados para registrar o cadastro. Após o envio bem-sucedido, aparecerá aqui um link direto para a página pública de demonstração.</p>
           <ul class="mt-5 space-y-2 text-sm text-slate-300">
-            <li>Acesso imediato ao Simulador</li>
+            <li>Link direto para a demonstração do Simulador</li>
             <li>Pesquisa de lotes exclusivos por dezenas</li>
             <li>Preço de lançamento nos pacotes</li>
           </ul>
@@ -231,16 +231,26 @@
           <div>
             <label class="flex min-h-[44px] items-start gap-3 text-sm text-slate-300">
               <input id="lead-consent" name="consentimento" type="checkbox" required class="mt-1 h-5 w-5 shrink-0 accent-emerald-500">
-              <span>Concordo em receber o acesso e os resultados por e-mail e WhatsApp, conforme a <a href="#privacidade" class="font-semibold text-amber-300 underline">política de privacidade</a>. Posso cancelar quando quiser.</span>
+              <span>Concordo com o uso dos meus dados para registrar o cadastro e apresentar o link da demonstração, conforme o <a href="#privacidade" class="font-semibold text-amber-300 underline">aviso de privacidade</a>.</span>
             </label>
             <p id="erro-consent" class="mt-1 hidden text-sm text-red-300" role="alert"></p>
           </div>
 
           <button id="lead-enviar" type="submit"
-            class="flex min-h-[56px] w-full items-center justify-center rounded-xl bg-emerald-600 px-6 text-base font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Liberar meu acesso ao Simulador</button>
+            class="flex min-h-[56px] w-full items-center justify-center rounded-xl bg-emerald-600 px-6 text-base font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Continuar para o link de acesso</button>
           <p id="lead-status" class="hidden rounded-xl px-4 py-3 text-sm" role="status" aria-live="polite" tabindex="-1"></p>
-          <p class="text-xs text-slate-500">Não enviamos spam. Seus dados são usados só para liberar o acesso e avisar os resultados.</p>
+          <p class="text-xs text-slate-500">O link é público e não é enviado por e-mail ou WhatsApp nesta etapa.</p>
         </form>
+
+        <section id="lead-confirmacao" hidden class="rounded-2xl border border-emerald-400/40 bg-slate-950 p-5" aria-labelledby="lead-confirmacao-titulo">
+          <h3 id="lead-confirmacao-titulo" tabindex="-1" class="text-xl font-extrabold text-emerald-300">Cadastro confirmado</h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-300">Use o link abaixo para abrir a página pública de demonstração. Ele não é um acesso individual ou protegido por senha.</p>
+          <label for="lead-link" class="mt-4 block text-sm font-semibold">Link da página principal</label>
+          <input id="lead-link" type="url" readonly class="mt-1 min-h-[48px] w-full select-all rounded-lg border border-slate-600 bg-slate-900 px-3 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">
+          <a id="lead-entrar" href="/meu-lote.html" class="mt-4 flex min-h-[52px] items-center justify-center rounded-xl bg-emerald-600 px-5 text-center text-base font-semibold text-white hover:bg-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Entrar na página principal agora</a>
+          <button id="lead-copiar" type="button" class="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-xl border border-slate-600 px-5 text-sm font-semibold text-amber-300 hover:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Copiar link</button>
+          <p id="lead-copia-status" class="mt-2 min-h-5 text-sm text-slate-400" role="status" aria-live="polite"></p>
+        </section>
       </div>
     </section>
 
@@ -256,7 +266,7 @@
 
     <section id="privacidade" class="mx-auto max-w-5xl px-4 pb-12" aria-labelledby="titulo-priv">
       <h2 id="titulo-priv" class="text-base font-semibold">Privacidade</h2>
-      <p class="mt-2 max-w-[70ch] text-sm leading-relaxed text-slate-400">Usamos nome, e-mail e WhatsApp apenas para liberar seu acesso ao Simulador, avisar os resultados e, se você concordou, enviar ofertas do SenaMatch. Esses dados ficam guardados em uma ferramenta de gestão (Trello), que pode armazená-los fora do Brasil. Você pode pedir a exclusão dos seus dados ou cancelar os avisos a qualquer momento. A política de privacidade completa será publicada antes da abertura das vendas.</p>
+      <p class="mt-2 max-w-[70ch] text-sm leading-relaxed text-slate-400">Usamos nome, e-mail e WhatsApp para registrar seu cadastro e apresentar o link público da demonstração. Neste fluxo, não enviamos link individual, resultados ou ofertas por e-mail ou WhatsApp. Os dados do cadastro ficam no Trello, que pode armazená-los fora do Brasil. Você pode solicitar a exclusão dos dados. A política de privacidade completa será publicada antes da abertura das vendas.</p>
     </section>
   </main>
 
@@ -280,6 +290,11 @@
     const form = document.getElementById('form-lead');
     const status = document.getElementById('lead-status');
     const botao = document.getElementById('lead-enviar');
+    const confirmacao = document.getElementById('lead-confirmacao');
+    const confirmacaoTitulo = document.getElementById('lead-confirmacao-titulo');
+    const linkAcesso = document.getElementById('lead-link');
+    const copiar = document.getElementById('lead-copiar');
+    const copiaStatus = document.getElementById('lead-copia-status');
     if (!form) return;
 
     const campos = {
@@ -312,7 +327,7 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) erros.email = 'Informe um e-mail válido, como voce@exemplo.com.';
       if (!/^[1-9]\d9?\d{8}$/.test(v.whatsapp)) erros.whatsapp = 'Informe o WhatsApp com DDD, por exemplo (11) 91234-5678.';
       if (!form.elements.maior18.checked) erros.maior18 = 'O acesso é só para maiores de 18 anos.';
-      if (!form.elements.consentimento.checked) erros.consentimento = 'Precisamos da sua concordância para liberar o acesso.';
+      if (!form.elements.consentimento.checked) erros.consentimento = 'Precisamos da sua concordância para registrar o cadastro.';
       return { v, erros };
     }
     function mostrarErros(erros) {
@@ -325,11 +340,9 @@
         if (msg) el.setAttribute('aria-describedby', erro); else el.removeAttribute('aria-describedby');
       }
     }
-    function aviso(msg, ok) {
+    function aviso(msg) {
       status.textContent = msg;
-      status.className = 'rounded-xl px-4 py-3 text-sm ' + (ok
-        ? 'border border-emerald-400/40 bg-emerald-400/10 text-emerald-200'
-        : 'border border-red-400/40 bg-red-400/10 text-red-200');
+      status.className = 'rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm text-red-200';
       status.focus();
     }
 
@@ -347,19 +360,33 @@
       try {
         const r = await fetch(LEADS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) });
         if (!r.ok || (await r.json()).ok !== true) throw new Error('http ' + r.status);
-        // A API também responde ok quando o lead já estava cadastrado: nos dois casos o acesso é liberado
+        // A API também responde ok quando o lead já estava cadastrado.
         liberado = true;
-        try { localStorage.setItem('senamatch_lead_ok', '1'); } catch { /* navegador sem armazenamento: segue para o simulador */ }
-        aviso('Acesso liberado! Levando você ao Simulador…', true);
+        try { localStorage.setItem('senamatch_lead_ok', '1'); } catch { /* o link continua disponível no cartão de confirmação */ }
         form.reset();
-        location.href = '/meu-lote.html';
+        linkAcesso.value = new URL('/meu-lote.html', location.origin).href;
+        form.hidden = true;
+        confirmacao.hidden = false;
+        copiaStatus.textContent = 'Escolha “Entrar agora” ou copie o link para guardar.';
+        confirmacaoTitulo.focus();
       } catch {
-        aviso('Não conseguimos enviar agora. Seus dados continuam no formulário: tente de novo em instantes.', false);
+        aviso('Não conseguimos enviar agora. Seus dados continuam no formulário: tente de novo em instantes.');
       } finally {
         if (!liberado) {
           botao.disabled = false;
-          botao.textContent = 'Liberar meu acesso ao Simulador';
+          botao.textContent = 'Continuar para o link de acesso';
         }
+      }
+    });
+    copiar.addEventListener('click', async () => {
+      linkAcesso.focus();
+      linkAcesso.select();
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('clipboard indisponível');
+        await navigator.clipboard.writeText(linkAcesso.value);
+        copiaStatus.textContent = 'Link copiado. Você pode colá-lo para voltar à demonstração.';
+      } catch {
+        copiaStatus.textContent = 'Não foi possível copiar automaticamente. O link está selecionado: use Ctrl+C ou “Copiar” no celular.';
       }
     });
     form.addEventListener('input', (e) => {
