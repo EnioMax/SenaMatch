@@ -43,6 +43,8 @@ npx wrangler d1 execute senamatch-db --remote --command "SELECT status, COUNT(*)
 
 O código, as âncoras e o segredo definem a numeração: com outros valores, o catálogo seria outro, sem erro algum. O identificador do catálogo esperado para o código `593775` e as âncoras atuais é **`F00C-3C48`** (aparece no `id_catalogo` do manifesto, no "ID do conjunto" do app e no nome dos ZIPs). Confira-o antes de importar. O `ancoras_padrao.json` não é versionado: faça cópia segura dele junto com o segredo.
 
+Os pacotes ZIP do catálogo ficam no bucket privado `senamatch-pacotes` do Cloudflare R2; nomes, tamanhos e SHA-256 em [`docs/PACOTES_R2.md`](docs/PACOTES_R2.md).
+
 ### Exclusão de jogos e catálogo de venda (regras v5)
 
 São excluídos jogos com as 6 dezenas pares, as 6 ímpares, 4 ou mais dezenas consecutivas, ou mais de 3 dezenas em qualquer faixa de dezena (01–10, 11–20, 21–30, 31–40, 41–50 ou 51–60). Também são excluídos os jogos cuja **soma das 6 dezenas** fique fora de **150 a 216** (limites incluídos). O núcleo ([`streamlit/nucleo.py`](streamlit/nucleo.py)) mantém o conjunto completo (`gerar_lotes`) e forma o **catálogo de venda** (`criar_catalogo` → `Catalogo`): os jogos aprovados, na ordem do conjunto completo, agrupados de 5 em 5, com numeração própria. Com as âncoras do cliente são 17.119.202 jogos excluídos, 20.882.398 aprovados e **4.176.479 lotes** (22 arquivos CSV, 5 ZIPs); os últimos 3 jogos aprovados ficam sem lote. As contagens por motivo podem se sobrepor. O catálogo guarda só 1 bit por jogo (~5 MB).
