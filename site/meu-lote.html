@@ -16,6 +16,7 @@
     html { scroll-behavior: smooth; }
     .switch-track { transition: background-color .2s; }
     .switch-knob { transition: transform .2s; }
+    .explorador-descricao { max-width: 68ch; text-align: justify; text-align-last: left; hyphens: auto; line-height: 1.7; }
     [aria-checked="true"] .switch-track { background-color: #059669; }
     [aria-checked="true"] .switch-knob { transform: translateX(20px); }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .switch-track, .switch-knob { transition: none; } }
@@ -43,18 +44,18 @@
 
     <!-- NAVEGAÇÃO PRINCIPAL -->
     <nav aria-label="Seções da página" class="flex gap-2 overflow-x-auto">
-      <a href="#aba-conferencia" class="min-h-[44px] shrink-0 rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition-all duration-200 hover:border-amber-400 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Conferidor no Catálogo</a>
-      <a href="#explorador" class="min-h-[44px] shrink-0 rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition-all duration-200 hover:border-amber-400 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Explorador de Lotes</a>
+      <a href="#aba-conferencia" class="min-h-[44px] shrink-0 rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition-all duration-200 hover:border-amber-400 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">CONFERIDOR ESTRATÉGICO</a>
+      <a href="#explorador" class="min-h-[44px] shrink-0 rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition-all duration-200 hover:border-amber-400 hover:text-amber-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">LOTES PRONTOS</a>
     </nav>
 
-    <!-- CONFERIDOR NO CATÁLOGO -->
+    <!-- CONFERIDOR ESTRATÉGICO -->
     <section id="aba-conferencia" aria-labelledby="conferidor-titulo" class="scroll-mt-32 space-y-6">
-      <h2 id="conferidor-titulo" class="text-xl font-extrabold">Conferidor no Catálogo</h2>
+      <h2 id="conferidor-titulo" class="text-xl font-extrabold">CONFERIDOR ESTRATÉGICO</h2>
 
       <div class="space-y-4 rounded-2xl border border-emerald-600/50 bg-slate-900 p-4">
         <div>
-          <h4 class="text-base font-semibold">Conferir no catálogo completo</h4>
-          <p class="mt-1 text-sm text-slate-300">Informe o número de um concurso <strong class="font-semibold">ou</strong> 6 dezenas e veja quantas quadras, quinas e senas teriam saído nos lotes disponíveis do SenaMatch.</p>
+          <h4 class="text-base font-semibold">CONFERIR A ESTRATÉGIA COMPLETA</h4>
+          <p class="mt-1 text-sm text-slate-300">Teste o poder do SENA MATCH: digite o número de um concurso ou escolha e digite 6 dezenas (de 01 a 60) e descubra na hora quantas quadras, quinas e senas teriam acertado com nossa estratégia!</p>
         </div>
         <form id="form-catalogo" novalidate class="space-y-3">
           <div>
@@ -64,12 +65,12 @@
           </div>
           <p class="text-center text-xs font-semibold uppercase tracking-wide text-slate-500" aria-hidden="true">ou</p>
           <div>
-            <label for="cat-dezenas" class="mb-1 block text-sm text-slate-400">6 dezenas (de 01 a 60)</label>
+            <label for="cat-dezenas" class="mb-1 block text-sm text-slate-400">Digite 6 dezenas (de 01 a 60)</label>
             <input id="cat-dezenas" type="text" inputmode="numeric" maxlength="24" autocomplete="off" placeholder="Ex.: 05 12 23 34 45 56"
               class="min-h-[48px] w-full rounded-xl border border-slate-600 bg-slate-950 px-3 text-base focus:border-emerald-500 focus:outline-none">
           </div>
           <button id="cat-conferir" type="submit"
-            class="min-h-[48px] w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] disabled:opacity-50 sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">Conferir no catálogo</button>
+            class="min-h-[48px] w-full rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-500 active:scale-[.98] disabled:opacity-50 sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">CONFERIR ESTRATÉGIA</button>
         </form>
         <div id="cat-resultado" class="space-y-4" aria-live="polite"></div>
       </div>
@@ -88,18 +89,18 @@
       <p id="aviso-resultados" class="text-xs text-slate-500">Resultados oficiais da Mega-Sena, fonte: Caixa Econômica Federal.</p>
     </section>
 
-    <!-- EXPLORADOR DE LOTES EXCLUSIVOS -->
+    <!-- LOTES PRONTOS EXCLUSIVOS -->
     <section id="explorador" aria-labelledby="explorador-titulo" class="scroll-mt-32 space-y-4">
       <div>
-        <h2 id="explorador-titulo" class="text-xl font-extrabold">Explorador de Lotes Exclusivos</h2>
-        <p class="mt-1 text-sm text-slate-300">Cada lote tem 5 jogos exclusivos. Veja as dezenas que o compõem, pelo número do lote ou pelas suas dezenas favoritas.</p>
+        <h2 id="explorador-titulo" class="text-xl font-extrabold">LOTES PRONTOS EXCLUSIVOS</h2>
+        <p class="explorador-descricao mt-1 text-sm text-slate-300">Cada lote tem 5 jogos exclusivos. Veja as dezenas que o compõem, pelo número do lote ou pelas suas dezenas favoritas.</p>
       </div>
 
       <nav class="grid grid-cols-2" role="tablist" aria-label="Formas de buscar um lote">
         <button type="button" role="tab" id="xtab-numero" data-xaba="numero" aria-controls="xaba-numero"
-          class="min-h-[48px] border-b-2 px-1 text-sm font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Buscar por número do lote</button>
+          class="min-h-[48px] border-b-2 px-1 text-sm font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">ESCOLHA O NÚMERO DO LOTE</button>
         <button type="button" role="tab" id="xtab-dezenas" data-xaba="dezenas" aria-controls="xaba-dezenas"
-          class="min-h-[48px] border-b-2 px-1 text-sm font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">Buscar por até 6 dezenas</button>
+          class="min-h-[48px] border-b-2 px-1 text-sm font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400">ESCOLHA ATÉ 6 DEZENAS</button>
       </nav>
 
       <!-- Painel 1: número do lote -->
@@ -179,8 +180,8 @@
   const formatar = (d) => d.map(pad).join(' - ');
 
   /* ================= ABAS ================= */
-  // Conferidor no Catálogo e Explorador de Lotes são seções sempre visíveis (âncoras da navegação
-  // principal); só o Explorador mantém abas internas (busca por número do lote ou por até 6 dezenas).
+  // Conferidor Estratégico e Lotes Prontos são seções sempre visíveis (âncoras da navegação
+  // principal); só Lotes Prontos mantém abas internas (busca por número do lote ou por até 6 dezenas).
   const XABAS = ['numero', 'dezenas'];
   const TAB_ON = 'border-amber-400 text-amber-400';
   const TAB_OFF = 'border-transparent text-slate-400 hover:text-slate-200';
@@ -232,7 +233,7 @@
   const BTN_LIVRE_OFF = 'bg-slate-800 text-slate-200 hover:bg-slate-700';
   const BTN_LIVRE_ON = 'bg-emerald-500 text-white';
 
-  /* ================= CONFERIR NO CATÁLOGO COMPLETO (D1) ================= */
+  /* ================= CONFERIR A ESTRATÉGIA COMPLETA (D1) ================= */
   // Aceita "5 12 23", "05,12,23" etc.: devolve 6 dezenas distintas de 1 a 60, ou null
   function lerSeisDezenas(texto) {
     const partes = texto.split(/[^0-9]+/).filter(Boolean);
@@ -249,7 +250,7 @@
     const amostra = (Array.isArray(f.amostra) ? f.amostra : []).map(num).filter((n) => n > 0);
     const plural = (n, um, varios) => `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`;
     return `<div class="rounded-xl border-2 p-3 ${CLASSE_FAIXA[acertos] || CLASSE_FAIXA[4]}">
-      <p class="text-sm font-extrabold ${acertos === 6 ? 'text-amber-300' : 'text-slate-100'}">${nome}</p>
+      <p class="text-base font-extrabold sm:text-lg ${acertos === 6 ? 'text-amber-300' : 'text-slate-100'}">${nome}</p>
       <p class="mt-1 text-2xl font-extrabold">${plural(lotes, 'lote', 'lotes')}</p>
       <p class="text-xs text-slate-400">${lotes ? `${plural(premiados, 'jogo premiado', 'jogos premiados')} no catálogo` : 'Nenhum lote disponível teve este resultado.'}</p>
       ${amostra.length ? `<div class="mt-3 space-y-2">
@@ -274,7 +275,7 @@
       <p class="rounded-xl border px-4 py-3 text-sm font-semibold ${total ? 'border-amber-400/50 bg-amber-400/10 text-amber-200' : 'border-slate-700 bg-slate-950 text-slate-300'}">
         ${total ? `Neste sorteio, ${total.toLocaleString('pt-BR')} ${total === 1 ? 'lote disponível teria' : 'lotes disponíveis teriam'} feito quadra, quina ou sena.` : 'Nenhum lote disponível teria feito quadra, quina ou sena neste sorteio.'}</p>
       <div class="grid gap-3 sm:grid-cols-3">${faixas.map(cartaoFaixa).join('')}</div>
-      <p class="text-xs text-slate-500">Cada lote é contado uma vez, na faixa do seu melhor jogo. Os jogos completos só são liberados após a confirmação do pagamento. Resultado histórico: não indica resultados futuros, e nenhum lote aumenta a chance de acerto.</p>`;
+      <p class="rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm leading-relaxed text-slate-100">Cada lote é contado uma única vez na faixa do seu melhor jogo, e os jogos completos são liberados após a confirmação do pagamento. Aviso: resultados passados não garantem ganhos futuros e nenhum lote aumenta a chance de acerto.</p>`;
   }
 
   let pedidoCatalogo = 0;
@@ -315,7 +316,7 @@
     }
   });
 
-  /* ================= EXPLORADOR DE LOTES EXCLUSIVOS ================= */
+  /* ================= LOTES PRONTOS EXCLUSIVOS ================= */
   const MAX_FAVORITAS = 6;
   const LOTES_POR_PAGINA = 24;
   const BOLA_LOTE = 'flex h-10 w-10 items-center justify-center rounded-full text-base font-extrabold sm:h-11 sm:w-11';
