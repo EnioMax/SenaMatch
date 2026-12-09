@@ -2,10 +2,15 @@
 
 import json
 import math
+import os
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from urllib.request import Request, urlopen
 
 API = "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena"
+# A Caixa pode recusar servidores fora do Brasil (como o Streamlit Cloud): o endpoint do site, que roda na
+# Cloudflare, serve de alternativa. SENAMATCH_SORTEIOS_URL troca o endereço (precisa ser https).
+SORTEIOS_SITE = "https://senamatch.com.br/api/sorteios"
 TIMEOUT = 10
 MAX_BYTES = 1_000_000
 MAX_CONCURSOS = 50
@@ -40,28 +45,71 @@ def normalizar(dados) -> dict | None:
     return {"numero": numero, "data": data if len(data) == 10 else "", "dezenas": tuple(dezenas), "premios": premios}
 
 
-def buscar_concurso(numero: int | None = None) -> dict | None:
-    """Um concurso (None = o último). Devolve None se a API falhar ou responder algo inesperado."""
-    url = API if numero is None else f"{API}/{int(numero)}"
+def normalizar_do_site(dados) -> dict | None:
+    """Converte um item de /api/sorteios do site ({numero, data, dezenas, premios}) para o formato de `normalizar`."""
+    if not isinstance(dados, dict) or not isinstance(dados.get("premios"), dict):
+        return None
+    rateio = [
+        {"faixa": faixa, "valorPremio": dados["premios"].get(str(acertos))}
+        for faixa, acertos in FAIXA_PARA_ACERTOS.items()
+    ]
+    return normalizar(
+        {
+            "numero": dados.get("numero"),
+            "dataApuracao": dados.get("data"),
+            "listaDezenas": dados.get("dezenas"),
+            "listaRateioPremio": rateio,
+        }
+    )
+
+
+def _baixar(url: str):
     pedido = Request(url, headers={"User-Agent": "Mozilla/5.0 SenaMatch", "Accept": "application/json"})
     try:
         with urlopen(pedido, timeout=TIMEOUT) as resposta:
             corpo = resposta.read(MAX_BYTES + 1)
         if len(corpo) > MAX_BYTES:
             return None
-        return normalizar(json.loads(corpo))
+        return json.loads(corpo)
     except (OSError, ValueError):
         return None
 
 
+def _url_do_site(numero: int | None) -> str | None:
+    base = os.environ.get("SENAMATCH_SORTEIOS_URL", SORTEIOS_SITE).strip()
+    if not base.startswith("https://"):
+        return None
+    return f"{base}?n=1" if numero is None else f"{base}?concurso={int(numero)}"
+
+
+def buscar_concurso(numero: int | None = None, pelo_site: bool = False) -> dict | None:
+    """Um concurso (None = o último). Devolve None se a API falhar ou responder algo inesperado.
+
+    `pelo_site` consulta o endpoint /api/sorteios do site em vez da Caixa.
+    """
+    if not pelo_site:
+        return normalizar(_baixar(API if numero is None else f"{API}/{int(numero)}"))
+    url = _url_do_site(numero)
+    dados = _baixar(url) if url else None
+    sorteios = dados.get("sorteios") if isinstance(dados, dict) else None
+    return normalizar_do_site(sorteios[0]) if isinstance(sorteios, list) and sorteios else None
+
+
 def buscar_ultimos(quantidade: int) -> tuple[list[dict], int]:
-    """Os `quantidade` concursos mais recentes (do mais novo ao mais antigo) e quantos falharam."""
+    """Os `quantidade` concursos mais recentes (do mais novo ao mais antigo) e quantos falharam.
+
+    Tenta a Caixa; se nem o último concurso vier, usa o site para todos (evita esperar o limite de tempo a cada um).
+    """
     quantidade = max(1, min(int(quantidade), MAX_CONCURSOS))
+    pelo_site = False
     ultimo = buscar_concurso()
+    if ultimo is None:
+        pelo_site = True
+        ultimo = buscar_concurso(pelo_site=True)
     if ultimo is None:
         return [], quantidade
     numeros = range(ultimo["numero"] - 1, max(ultimo["numero"] - quantidade, 0), -1)
     with ThreadPoolExecutor(max_workers=6) as pool:
-        outros = list(pool.map(buscar_concurso, numeros))
+        outros = list(pool.map(partial(buscar_concurso, pelo_site=pelo_site), numeros))
     concursos = [ultimo] + [c for c in outros if c]
     return concursos, quantidade - len(concursos)

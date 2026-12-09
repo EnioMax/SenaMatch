@@ -333,6 +333,35 @@ def test_caixa_normalizar():
     assert caixa.normalizar({**ok, "listaRateioPremio": "lixo"})["premios"] == {}
 
 
+def test_caixa_usa_o_site_quando_a_caixa_falha(monkeypatch):
+    import caixa
+
+    def do_site(numero):
+        return {"numero": numero, "data": "08/12/2026", "dezenas": [59, 28, 30, 36, 44, 53], "premios": {"4": 804.73, "5": 50698.15, "6": 0}}
+
+    def baixar(url):
+        if url.startswith(caixa.API):
+            return None  # Caixa recusa o servidor
+        assert url.startswith("https://senamatch.com.br/api/sorteios?")
+        numero = 3096 if url.endswith("n=1") else int(url.rsplit("=", 1)[1])
+        return {"sorteios": [do_site(numero)]}
+
+    monkeypatch.setattr(caixa, "_baixar", baixar)
+    c = caixa.buscar_concurso(3095, pelo_site=True)
+    assert c == {"numero": 3095, "data": "08/12/2026", "dezenas": (28, 30, 36, 44, 53, 59), "premios": {6: 0.0, 5: 50698.15, 4: 804.73}}
+    concursos, falhas = caixa.buscar_ultimos(3)
+    assert [x["numero"] for x in concursos] == [3096, 3095, 3094] and falhas == 0
+
+    # Se as duas fontes falham, a Caixa é a primeira consultada e o resultado é vazio
+    consultas = []
+    monkeypatch.setattr(caixa, "_baixar", lambda url: consultas.append(url) or None)
+    assert caixa.buscar_ultimos(2) == ([], 2)
+    assert consultas[0].startswith(caixa.API) and consultas[1].startswith("https://senamatch.com.br/")
+    # Endereço do site que não é https é ignorado
+    monkeypatch.setenv("SENAMATCH_SORTEIOS_URL", "http://exemplo.test/api")
+    assert caixa.buscar_concurso(pelo_site=True) is None
+
+
 def test_golden_saida_estavel():
     """Fixa a saída atual: falha se uma atualização (ex.: numpy) mudar o conjunto de um apostador.
 
