@@ -61,6 +61,13 @@ def test_exportar_desempacota_catalogo_v5_e_grava_lote(tmp_path):
     assert "[1,12,23,34,45,56]" in conteudo
 
 
+def test_dezenas_unicas_e_hash_iguais_aos_da_carga_do_d1():
+    """A aba de pesquisa do app mostra os mesmos valores que o D1 e /api/lotes guardam para o lote."""
+    jogos = LOTE_VALIDO[0]
+    assert ",".join(f"{d:02d}" for d in export.n.dezenas_unicas_do_lote(jogos)) == export.dezenas_unicas(jogos.tolist())
+    assert export.n.hash_do_lote(jogos) == export.hash_sha256(jogos.tolist())
+
+
 def test_sql_exportado_carrega_no_schema_e_responde_como_a_api(tmp_path):
     """Ida e volta: o SQL gerado entra no schema.sql e a consulta de lotes.js acha o lote pela máscara."""
     arquivos, _ = export.exportar(CatalogoSimulado(total_lotes=3), 0, tmp_path / "carga.sql", lotes_por_arquivo=2)

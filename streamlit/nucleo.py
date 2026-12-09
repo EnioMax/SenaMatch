@@ -794,3 +794,28 @@ def criar_catalogo(ancoras: list[list[int]], semente: int, tamanho: int = 50_000
         if progresso:
             progresso(fim, TOTAL_LOTES)
     return Catalogo(ancoras, semente, aprovados, por_dezena, por_motivo)
+
+
+# ----------------------------------------------------------------------
+# Pesquisa por número (catálogo de venda)
+# ----------------------------------------------------------------------
+def lote_e_jogo_do_numero(numero_jogo: int) -> tuple[int, int]:
+    """(lote, jogo dentro do lote), ambos de 1 a N, do jogo de número global `numero_jogo` (1 a total_jogos).
+
+    Os jogos são numerados em sequência pelos lotes: o jogo 1 é o jogo 1 do lote 1, o jogo 6 é o jogo 1 do lote 2.
+    """
+    if numero_jogo < 1:
+        raise ValueError("O número do jogo começa em 1.")
+    lote, resto = divmod(numero_jogo - 1, JOGOS_POR_LOTE)
+    return lote + 1, resto + 1
+
+
+def dezenas_unicas_do_lote(jogos) -> list[int]:
+    """União das dezenas dos jogos do lote, em ordem crescente (o `dezenas_unicas` do D1 e de /api/lotes)."""
+    return sorted({int(d) for jogo in np.asarray(jogos).tolist() for d in jogo})
+
+
+def hash_do_lote(jogos) -> str:
+    """SHA-256 do JSON compacto dos jogos do lote (o `hash_sha256` do D1 e de /api/lotes)."""
+    compacto = json.dumps(np.asarray(jogos).tolist(), separators=(",", ":"))
+    return hashlib.sha256(compacto.encode("utf-8")).hexdigest()

@@ -570,6 +570,29 @@ def test_catalogo_csv_e_zip():
         assert zf.read("x_parte22de22.csv") == c.gerar_csv(22)
 
 
+def test_pesquisa_por_numero_de_jogo_e_de_lote():
+    assert n.lote_e_jogo_do_numero(1) == (1, 1)
+    assert n.lote_e_jogo_do_numero(5) == (1, 5)
+    assert n.lote_e_jogo_do_numero(6) == (2, 1)
+    assert n.lote_e_jogo_do_numero(2_501_501) == (500_301, 1)
+    for invalido in (0, -3):
+        try:
+            n.lote_e_jogo_do_numero(invalido)
+        except ValueError:
+            continue
+        raise AssertionError("número de jogo inválido deveria falhar")
+
+    c = catalogo()
+    assert n.lote_e_jogo_do_numero(c.total_jogos) == (c.total_lotes, 5)
+    # O jogo global j é o Jogo k do lote L, na mesma ordem do CSV (Lote;Jogo)
+    for numero in (1, 6, 2_501_500, c.total_jogos):
+        lote, jogo = n.lote_e_jogo_do_numero(numero)
+        _, jogos = c.gerar_lotes(np.array([lote - 1]))
+        assert (lote - 1) * 5 + jogo == numero
+        linha = f"{lote:07d};{jogo};" + ";".join(f"{d:02d}" for d in jogos[0][jogo - 1])
+        assert linha in c.gerar_csv((lote - 1) // n.LOTES_POR_ARQUIVO + 1).decode().splitlines()
+
+
 if __name__ == "__main__":
     for nome, fn in sorted(globals().items()):
         if nome.startswith("test_"):

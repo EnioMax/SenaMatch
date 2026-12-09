@@ -77,8 +77,11 @@ def obter_segredo() -> tuple[str, bool]:
 # ----------------------------------------------------------------------
 # Exibição
 # ----------------------------------------------------------------------
-def html_bloco(colunas: np.ndarray, jogos: np.ndarray) -> str:
-    """Os jogos de um lote (colunas e jogos: (5, 6)); cada bolinha mostra a coluna de origem ao passar o mouse."""
+def html_bloco(colunas: np.ndarray, jogos: np.ndarray, destaque: int | None = None) -> str:
+    """Os jogos de um lote (colunas e jogos: (5, 6)); cada bolinha mostra a coluna de origem ao passar o mouse.
+
+    `destaque` (1 a 5) realça o jogo pesquisado.
+    """
     celula = "padding:2px 4px;text-align:center;"
     bola = (
         "display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;"
@@ -93,7 +96,10 @@ def html_bloco(colunas: np.ndarray, jogos: np.ndarray) -> str:
             f'<td style="{celula}"><span title="N{int(cols[k]) + 1}" style="{bola}background:{CORES[k]};">{int(d):02d}</span></td>'
             for k, d in enumerate(jogo)
         )
-        linhas.append(f'<tr><td style="padding:2px 6px 2px 0;font-weight:600;white-space:nowrap;font-size:13px;">Jogo {num}</td>{celulas}</tr>')
+        fundo = "background:#fbbf2433;" if num == destaque else ""
+        linhas.append(
+            f'<tr style="{fundo}"><td style="padding:2px 6px 2px 0;font-weight:600;white-space:nowrap;font-size:13px;">Jogo {num}</td>{celulas}</tr>'
+        )
     return (
         '<div style="overflow-x:auto;"><table style="border-collapse:collapse;">'
         f'<thead><tr><th></th>{cabecalho}</tr></thead><tbody>' + "".join(linhas) + "</tbody></table></div>"
@@ -188,6 +194,42 @@ def mostrar_regras_exclusao(cat: n.Catalogo) -> None:
         )
 
 
+def mostrar_pesquisa(cat: n.Catalogo, id_conjunto: str) -> None:
+    """Pesquisa um lote (1 a total_lotes) ou um jogo (1 a total_jogos, numerados em sequência pelos lotes)."""
+    st.write(
+        "Informe o número de um lote ou de um jogo do catálogo. O jogo é numerado em sequência: o jogo 1 é o "
+        "Jogo 1 do lote 1, o jogo 6 é o Jogo 1 do lote 2, e assim por diante."
+    )
+    tipo = st.radio("Pesquisar por", ["Número do lote", "Número do jogo"], horizontal=True, key="tipo_pesquisa")
+    por_lote = tipo == "Número do lote"
+    limite = cat.total_lotes if por_lote else cat.total_jogos
+    # Chave própria por tipo: os limites são diferentes e o valor de um não pode estourar o máximo do outro
+    numero = int(
+        st.number_input(
+            f"Número do {'lote' if por_lote else 'jogo'} (1 a {milhar(limite)})",
+            min_value=1,
+            max_value=limite,
+            value=1,
+            step=1,
+            key="numero_pesquisa_lote" if por_lote else "numero_pesquisa_jogo",
+        )
+    )
+    lote, jogo = (numero, None) if por_lote else n.lote_e_jogo_do_numero(numero)
+    colunas, jogos = cat.gerar_lotes(np.array([lote - 1]))
+    titulo = f"**Lote {lote:07d}**" + (f" · jogo nº {milhar(numero)} é o Jogo {jogo} deste lote" if jogo else "")
+    st.markdown(titulo)
+    st.markdown(html_bloco(colunas[0], jogos[0], destaque=jogo), unsafe_allow_html=True)
+    st.caption(
+        "Para conferir com o site e o banco (D1): as dezenas únicas e o SHA-256 abaixo são os valores de "
+        f"`/api/lotes?numero={lote}`. ID do conjunto: **{id_conjunto}**."
+    )
+    st.code(
+        "dezenas_unicas: " + ",".join(f"{d:02d}" for d in n.dezenas_unicas_do_lote(jogos[0]))
+        + f"\nhash_sha256: {n.hash_do_lote(jogos[0])}",
+        language=None,
+    )
+
+
 def mostrar_resultado(res: dict) -> None:
     cat = catalogo_de(res)
 
@@ -205,7 +247,9 @@ def mostrar_resultado(res: dict) -> None:
 
     mostrar_regras_exclusao(cat)
 
-    aba_bloco, aba_arquivos = st.tabs(["🔎 Ver os jogos de um lote", "⬇️ Baixar os jogos do conjunto"])
+    aba_bloco, aba_pesquisa, aba_arquivos = st.tabs(
+        ["🔎 Ver os jogos de um lote", "🔍 Pesquisar por número", "⬇️ Baixar os jogos do conjunto"]
+    )
 
     with aba_bloco:
         ultimo_inicio = cat.total_lotes - LOTES_NA_TELA + 1
@@ -234,6 +278,9 @@ def mostrar_resultado(res: dict) -> None:
                 with coluna_st:
                     st.markdown(f"**Lote {inicio + i:07d}**")
                     st.markdown(html_bloco(colunas[i], jogos[i]), unsafe_allow_html=True)
+
+    with aba_pesquisa:
+        mostrar_pesquisa(cat, res["id"])
 
     with aba_arquivos:
         st.write(
