@@ -360,6 +360,11 @@ def test_caixa_usa_o_site_quando_a_caixa_falha(monkeypatch):
     # Endereço do site que não é https é ignorado
     monkeypatch.setenv("SENAMATCH_SORTEIOS_URL", "http://exemplo.test/api")
     assert caixa.buscar_concurso(pelo_site=True) is None
+    def sem_rede(*args, **kwargs):
+        raise OSError("sem rede")
+
+    monkeypatch.setattr(caixa, "urlopen", sem_rede)
+    assert caixa.diagnosticar() == ["Caixa: OSError (sem rede)", "Site: endereço inválido (precisa ser https)"]
 
 
 def test_golden_saida_estavel():

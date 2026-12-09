@@ -5,6 +5,7 @@ import math
 import os
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 API = "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena"
@@ -80,6 +81,26 @@ def _url_do_site(numero: int | None) -> str | None:
     if not base.startswith("https://"):
         return None
     return f"{base}?n=1" if numero is None else f"{base}?concurso={int(numero)}"
+
+
+def diagnosticar() -> list[str]:
+    """Motivo da falha de cada fonte (Caixa e site), para mostrar quando a busca não funciona."""
+    fontes = {"Caixa": API, "Site": _url_do_site(None)}
+    motivos = []
+    for nome, url in fontes.items():
+        if not url:
+            motivos.append(f"{nome}: endereço inválido (precisa ser https)")
+            continue
+        pedido = Request(url, headers={"User-Agent": "Mozilla/5.0 SenaMatch", "Accept": "application/json"})
+        try:
+            with urlopen(pedido, timeout=TIMEOUT) as resposta:
+                corpo = resposta.read(MAX_BYTES + 1)
+            motivos.append(f"{nome}: HTTP {resposta.status}" + ("" if len(corpo) <= MAX_BYTES else ", resposta grande demais"))
+        except HTTPError as erro:
+            motivos.append(f"{nome}: HTTP {erro.code}")
+        except OSError as erro:
+            motivos.append(f"{nome}: {type(erro).__name__} ({erro})")
+    return motivos
 
 
 def buscar_concurso(numero: int | None = None, pelo_site: bool = False) -> dict | None:

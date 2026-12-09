@@ -508,6 +508,7 @@ def buscar_concursos_caixa() -> None:
         concursos, falhas = caixa.buscar_ultimos(int(quantidade))
     if not concursos:
         st.error("Não foi possível consultar a Caixa agora. Digite os sorteios manualmente.")
+        st.caption("Detalhe técnico: " + "; ".join(caixa.diagnosticar()))
         return
     linhas, premios = [], {}
     for c in reversed(concursos):
