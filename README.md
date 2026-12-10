@@ -13,6 +13,7 @@ O repositório tem duas partes: o programa que gera os jogos e o site que vende 
 ## Programa (`streamlit/`)
 
 - Variáveis de ambiente: `SENAMATCH_SECRET` (obrigatória; também aceita `st.secrets`) e `SENAMATCH_DEV=1` (só desenvolvimento, usa um segredo fictício).
+- `SENAMATCH_ID_CATALOGO` (recomendada em produção, também aceita `st.secrets`): ID do catálogo carregado no D1 (hoje `F00C-3C48`). Se o ID do conjunto gerado for outro, o app recusa mostrar lotes e jogos e explica o motivo, em vez de exibir lotes que não existem no site.
 - Testes: `cd streamlit && python3 test_nucleo.py` (ou `pytest`).
 - O CI em `.github/workflows/ci.yml` roda o Ruff e o `pytest` desta pasta (incluindo o teste do exportador de `tools/`) e, em outro job, `npm test` (funções em `functions/`).
 

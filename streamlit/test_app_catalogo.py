@@ -39,3 +39,20 @@ def test_interface_experimental_isolada(monkeypatch):
     app.text_area(key="ancoras_experimentais").input(texto + "; N31: 01, 02").run()
     assert not app.exception
     assert "catalogo_experimental" not in app.session_state
+
+
+def test_id_do_catalogo_divergente_bloqueia_a_exibicao(monkeypatch):
+    monkeypatch.setenv("SENAMATCH_DEV", "1")
+    monkeypatch.setenv("SENAMATCH_ID_CATALOGO", "F00C-3C48")
+    monkeypatch.delenv("SENAMATCH_SECRET", raising=False)
+    monkeypatch.setattr(n, "carregar_ancoras_padrao", lambda: n.PADRAO_ANCORAS)
+
+    def nao_deve_montar(*args, **kwargs):
+        raise AssertionError("não deve montar o catálogo de um conjunto divergente")
+
+    monkeypatch.setattr(n, "criar_catalogo", nao_deve_montar)
+    app = AppTest.from_file(str(Path(__file__).with_name("app.py")), default_timeout=30).run()
+    app.button(key="btn_gerar").click().run()
+    assert not app.exception
+    assert any("F00C-3C48" in erro.value and app.session_state["resultado"]["id"] in erro.value for erro in app.error)
+    assert not app.success

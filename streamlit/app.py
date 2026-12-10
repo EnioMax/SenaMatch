@@ -74,6 +74,28 @@ def obter_segredo() -> tuple[str, bool]:
     st.stop()
 
 
+def id_esperado() -> str:
+    """ID do catálogo da venda (ex.: F00C-3C48), definido em SENAMATCH_ID_CATALOGO (Secrets ou ambiente); vazio = sem checagem."""
+    try:
+        valor = st.secrets["SENAMATCH_ID_CATALOGO"]
+    except Exception:
+        valor = os.environ.get("SENAMATCH_ID_CATALOGO", "")
+    return str(valor).strip().upper()
+
+
+def id_divergente(res: dict) -> bool:
+    """Avisa e devolve True se o ID do conjunto gerado não é o do catálogo carregado no D1 (outro segredo, código ou âncoras)."""
+    esperado = id_esperado()
+    if not esperado or res["id"] == esperado:
+        return False
+    st.error(
+        f"O ID do conjunto gerado é **{res['id']}**, mas o catálogo da venda (D1 e site) é **{esperado}**. "
+        "Os lotes deste conjunto não são os do site. Confira o SENAMATCH_SECRET, o código do apostador e as "
+        "âncoras: devem ser exatamente os usados na carga do D1."
+    )
+    return True
+
+
 # ----------------------------------------------------------------------
 # Exibição
 # ----------------------------------------------------------------------
@@ -909,19 +931,21 @@ if st.button(
             "id": n.criar_id_lote(semente),
         }
         st.session_state.pop("arquivo", None)
-        with st.spinner("Formando os lotes só com jogos aprovados. Leva cerca de 20 a 40 segundos..."):
-            cat = catalogo_de(st.session_state["resultado"])
-        st.success(
-            f"✅ Conjunto gerado para o apostador {codigo}: {milhar(cat.total_lotes)} lotes, "
-            f"{milhar(cat.total_jogos)} jogos. Use as abas abaixo para ver um lote ou baixar os jogos."
-        )
+        if not id_esperado() or st.session_state["resultado"]["id"] == id_esperado():
+            with st.spinner("Formando os lotes só com jogos aprovados. Leva cerca de 20 a 40 segundos..."):
+                cat = catalogo_de(st.session_state["resultado"])
+            st.success(
+                f"✅ Conjunto gerado para o apostador {codigo}: {milhar(cat.total_lotes)} lotes, "
+                f"{milhar(cat.total_jogos)} jogos. Use as abas abaixo para ver um lote ou baixar os jogos."
+            )
 
 resultado = st.session_state.get("resultado")
 if resultado:
     if resultado["codigo"] != codigo_apostador.strip() or resultado["ancoras"] != colunas_cfg:
         st.info("As âncoras ou o código foram alterados. Clique em gerar para criar o novo conjunto.")
-    mostrar_resultado(resultado)
-    mostrar_conferidor(resultado)
+    if not id_divergente(resultado):
+        mostrar_resultado(resultado)
+        mostrar_conferidor(resultado)
 
 st.divider()
 with st.expander("🧪 Catálogo filtrado experimental", expanded=False):
