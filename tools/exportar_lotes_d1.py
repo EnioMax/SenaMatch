@@ -18,12 +18,19 @@ arquivo), sem jogos e sem segredo. Se já existir saída anterior (SQL ou manife
 continuar: apague os arquivos ou use --sobrescrever, que remove os antigos antes de gravar. Isso evita
 importar no D1 um arquivo velho que sobrou de outra execução.
 
+Travas de consistência com o app e o site:
+- --id-esperado (ou SENAMATCH_ID_CATALOGO) é obrigatório na exportação completa: se o ID gerado for outro, nada é gravado.
+- Na exportação completa também é gravado o manifesto público `catalogo_manifesto.json` (sem segredo, sem jogos: ID,
+  regras, totais, hash das âncoras e uma amostra fixa de lotes). Versione-o: o app e tools/verificar_catalogo.py o usam.
+- O fim do último arquivo SQL preenche `catalogo_meta` (ID, regras, totais, hash da amostra), lida por GET /api/catalogo.
+  Como o último arquivo é o último a ser importado, o D1 só se declara completo depois de todos os lotes.
+
 O SQL usa INSERT OR REPLACE com status 'disponivel': rode a carga completa só antes de começar a vender.
 Depois das vendas, repetir a carga devolveria lotes vendidos ao estado 'disponivel'.
 
 Uso (a partir da raiz do repositório; informe o segredo sem deixá-lo no histórico do shell):
     read -rs SENAMATCH_SECRET && export SENAMATCH_SECRET
-    streamlit/.venv/bin/python tools/exportar_lotes_d1.py --codigo 593775
+    streamlit/.venv/bin/python tools/exportar_lotes_d1.py --codigo 593775 --id-esperado ID_DO_APP
     for f in lotes_carga_*.sql; do npx wrangler d1 execute senamatch-db --remote --yes --file "$f" || break; done
 """
 
@@ -33,6 +40,7 @@ import json
 import os
 import re
 import sys
+from datetime import UTC, datetime
 from math import ceil
 from pathlib import Path
 
@@ -41,12 +49,18 @@ import numpy as np
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "streamlit"))
 
+import manifesto as mf
 import nucleo as n
 
 LINHAS_POR_INSERT = 250
 LOTES_POR_FAIXA = 5_000
 STATUS_INICIAL = "disponivel"
 CABECALHO_INSERT = "INSERT OR REPLACE INTO lotes (numero, dezenas_unicas, mascara_bits, hash_sha256, jogos, status) VALUES\n"
+CRIAR_META = (
+    "CREATE TABLE IF NOT EXISTS catalogo_meta (id INTEGER PRIMARY KEY CHECK (id = 1), id_catalogo TEXT NOT NULL, "
+    "regras_versao TEXT NOT NULL, total_lotes INTEGER NOT NULL, total_jogos INTEGER NOT NULL, "
+    "completa INTEGER NOT NULL, amostra_sha256 TEXT NOT NULL, carregado_em TEXT NOT NULL);\n"
+)
 
 
 def json_compacto(jogos: list[list[int]]) -> str:
@@ -112,6 +126,18 @@ def ler_argumentos(argv: list[str] | None = None) -> argparse.Namespace:
         help="Máximo de lotes por arquivo; acima disso divide em <saida>_001.sql, _002.sql... (padrão: 250000).",
     )
     p.add_argument("--ancoras", type=Path, default=n.ARQUIVO_ANCORAS_PADRAO, help="JSON com as 30 âncoras (padrão: ancoras_padrao.json).")
+    p.add_argument(
+        "--id-esperado",
+        default=os.environ.get("SENAMATCH_ID_CATALOGO"),
+        help="ID do catálogo oficial (o 'ID do conjunto' do app, ex.: F00C-3C48). Se o ID gerado for outro, nada é gravado. "
+        "Obrigatório na exportação completa. Padrão: SENAMATCH_ID_CATALOGO.",
+    )
+    p.add_argument(
+        "--manifesto-publico",
+        type=Path,
+        default=mf.MANIFESTO_PUBLICO,
+        help="Onde gravar o manifesto público versionável, só em exportação completa (padrão: catalogo_manifesto.json na raiz).",
+    )
     p.add_argument(
         "--sobrescrever",
         action="store_true",
@@ -200,6 +226,22 @@ def exportar(catalogo: n.Catalogo, quantidade: int, saida: Path, lotes_por_arqui
     return caminhos, comandos
 
 
+def sql_meta(id_catalogo: str, quantidade: int, completa: bool, amostra_hash: str) -> str:
+    """Cria (se preciso) e preenche `catalogo_meta`: o D1 passa a dizer qual catálogo guarda (lido por /api/catalogo)."""
+    agora = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return (
+        CRIAR_META
+        + "INSERT OR REPLACE INTO catalogo_meta (id, id_catalogo, regras_versao, total_lotes, total_jogos, completa, "
+        f"amostra_sha256, carregado_em) VALUES (1,{aspas_sql(id_catalogo)},{aspas_sql(n.REGRAS_VERSAO)},{quantidade},"
+        f"{quantidade * n.JOGOS_POR_LOTE},{int(completa)},{aspas_sql(amostra_hash)},{aspas_sql(agora)});\n"
+    )
+
+
+def anexar_meta(caminho: Path, sql: str) -> None:
+    with caminho.open("a", encoding="utf-8", newline="\n") as arq:
+        arq.write(sql)
+
+
 def sha256_do_arquivo(caminho: Path) -> str:
     h = hashlib.sha256()
     with caminho.open("rb") as arq:
@@ -250,23 +292,45 @@ def montar_manifesto(catalogo, semente: int, codigo: str | None, caminhos: list[
 
 def main(argv: list[str] | None = None) -> None:
     args = ler_argumentos(argv)
-    try:
-        preparar_saida(args.saida, args.sobrescrever)
-    except FileExistsError as erro:
-        sys.exit(f"erro: {erro}")
     ancoras = n.carregar_ancoras_padrao(args.ancoras)
     semente = args.semente
     if semente is None:
         semente = n.criar_semente(os.environ["SENAMATCH_SECRET"], args.codigo, ancoras)
+    id_catalogo = n.criar_id_lote(semente)
+    esperado = (args.id_esperado or "").strip().upper()
+    if args.quantidade == 0 and not esperado:
+        sys.exit("erro: informe --id-esperado (ou SENAMATCH_ID_CATALOGO) com o ID que o app mostra, ex.: F00C-3C48.")
+    if esperado and esperado != id_catalogo:
+        sys.exit(
+            f"erro: o ID gerado ({id_catalogo}) difere do esperado ({esperado}). Confira SENAMATCH_SECRET, "
+            "--codigo e as âncoras (ancoras_padrao.json). Nada foi gravado."
+        )
+    try:
+        preparar_saida(args.saida, args.sobrescrever)
+    except FileExistsError as erro:
+        sys.exit(f"erro: {erro}")
     print("Aplicando as regras v5 ao catálogo inteiro (pode levar alguns minutos)...", file=sys.stderr)
     catalogo = n.criar_catalogo(ancoras, semente)
     caminhos, comandos = exportar(catalogo, args.quantidade, args.saida, args.lotes_por_arquivo)
     codigo = None if args.semente is not None else args.codigo
+    quantidade = args.quantidade or catalogo.total_lotes
+    completa = quantidade == catalogo.total_lotes
+    amostra_hash = mf.amostra_sha256(mf.amostra_do_catalogo(catalogo, quantidade))
+    # Último arquivo: a identificação do catálogo só chega ao D1 depois de todos os lotes terem sido importados
+    anexar_meta(caminhos[-1], sql_meta(id_catalogo, quantidade, completa, amostra_hash))
     manifesto = montar_manifesto(catalogo, semente, codigo, caminhos, args.quantidade, args.lotes_por_arquivo, comandos)
+    manifesto["ancoras_sha256"] = mf.ancoras_sha256(ancoras)
+    manifesto["amostra_sha256"] = amostra_hash
     destino = caminho_do_manifesto(args.saida)
     destino.write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     exportacao = manifesto["exportacao"]
     print(f"{comandos:,} comandos INSERT gravados em {len(caminhos)} arquivo(s); manifesto em {destino}.", file=sys.stderr)
+    if completa:
+        publico = mf.montar_manifesto_publico(catalogo, semente, codigo, ancoras)
+        args.manifesto_publico.write_text(json.dumps(publico, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"Manifesto público (sem segredo nem jogos) em {args.manifesto_publico}: versione-o no Git.", file=sys.stderr)
+    else:
+        print("Carga parcial: o manifesto público não foi gravado.", file=sys.stderr)
     print(
         f"Catálogo {manifesto['id_catalogo']} ({n.REGRAS_VERSAO}): {exportacao['lotes']:,} de "
         f"{catalogo.total_lotes:,} lotes, {exportacao['jogos']:,} jogos, {catalogo.jogos_descartados} descartados.",

@@ -3,3 +3,5 @@
 node_modules/
 lotes_carga*.sql
 lotes_carga*.json
+senamatch_*_pacote*.zip
+pacotes/

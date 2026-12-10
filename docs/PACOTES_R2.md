@@ -1,5 +1,7 @@
 # Pacotes ZIP v5 no Cloudflare R2
 
+> **Pendente de substituição.** Estes pacotes são do catálogo `F00C-3C48`, que **não é** o do app (`7FBF-C752`). Regere com `tools/gerar_pacotes_r2.py` (ver README, "Fluxo oficial de carga"), envie os novos, apague estes e atualize a tabela.
+
 Bucket privado `senamatch-pacotes` (sem acesso público: r2.dev desativado e nenhum domínio conectado). Catálogo v5, código global `593775`, ID `F00C-3C48`: 4.176.479 lotes, 20.882.395 jogos, 3 jogos descartados. Os pacotes contêm todos os jogos do produto: não os torne públicos.
 
 Enviados em 04/12/2026 com `npx wrangler r2 object put senamatch-pacotes/<arquivo> --file <arquivo> --remote`. Cada objeto foi baixado de volta e conferido com o SHA-256 abaixo.

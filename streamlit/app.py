@@ -31,6 +31,7 @@ import streamlit as st
 
 import caixa
 import catalogo_filtrado as cf
+import manifesto as mf
 import nucleo as n
 
 FAIXAS = {6: "🏆 Sena", 5: "🥈 Quina", 4: "🥉 Quadra"}
@@ -74,26 +75,53 @@ def obter_segredo() -> tuple[str, bool]:
     st.stop()
 
 
+def manifesto_oficial() -> dict | None:
+    """Manifesto público do catálogo (catalogo_manifesto.json, versionado). Em desenvolvimento (SENAMATCH_DEV=1) não vale."""
+    if os.environ.get("SENAMATCH_DEV") == "1":
+        return None
+    return mf.carregar_manifesto(mf.MANIFESTO_PUBLICO)
+
+
 def id_esperado() -> str:
-    """ID do catálogo da venda (ex.: F00C-3C48), definido em SENAMATCH_ID_CATALOGO (Secrets ou ambiente); vazio = sem checagem."""
+    """ID do catálogo da venda (ex.: F00C-3C48): SENAMATCH_ID_CATALOGO (Secrets ou ambiente) ou o do manifesto; vazio = sem checagem."""
     try:
         valor = st.secrets["SENAMATCH_ID_CATALOGO"]
     except Exception:
         valor = os.environ.get("SENAMATCH_ID_CATALOGO", "")
+    if not str(valor).strip():
+        valor = (manifesto_oficial() or {}).get("id_catalogo", "")
     return str(valor).strip().upper()
 
 
-def id_divergente(res: dict) -> bool:
-    """Avisa e devolve True se o ID do conjunto gerado não é o do catálogo carregado no D1 (outro segredo, código ou âncoras)."""
+def motivo_da_divergencia(res: dict) -> str | None:
+    """Por que o conjunto gerado não é o catálogo da venda (D1 e site), ou None se bate."""
     esperado = id_esperado()
-    if not esperado or res["id"] == esperado:
-        return False
-    st.error(
-        f"O ID do conjunto gerado é **{res['id']}**, mas o catálogo da venda (D1 e site) é **{esperado}**. "
-        "Os lotes deste conjunto não são os do site. Confira o SENAMATCH_SECRET, o código do apostador e as "
-        "âncoras: devem ser exatamente os usados na carga do D1."
-    )
-    return True
+    if esperado and res["id"] != esperado:
+        return (
+            f"O ID do conjunto gerado é **{res['id']}**, mas o catálogo da venda (D1 e site) é **{esperado}**. "
+            "Os lotes deste conjunto não são os do site. Confira o SENAMATCH_SECRET, o código do apostador e as "
+            "âncoras: devem ser exatamente os usados na carga do D1."
+        )
+    manifesto = manifesto_oficial()
+    if manifesto is None:
+        return None
+    chave = ("manifesto_conferido", res["id"], mf.ancoras_sha256(res["ancoras"]), manifesto["amostra_sha256"])
+    if chave not in st.session_state:
+        st.session_state[chave] = mf.verificar_catalogo(manifesto, catalogo_de(res), res["semente"], res["ancoras"])
+    if st.session_state[chave]:
+        return (
+            "O conjunto gerado não bate com o manifesto oficial do catálogo (`catalogo_manifesto.json`): "
+            + " ".join(st.session_state[chave])
+        )
+    return None
+
+
+def id_divergente(res: dict) -> bool:
+    """Avisa e devolve True se o conjunto gerado não é o catálogo carregado no D1 (outro segredo, código, âncoras ou regras)."""
+    motivo = motivo_da_divergencia(res)
+    if motivo:
+        st.error(motivo)
+    return motivo is not None
 
 
 # ----------------------------------------------------------------------
@@ -931,9 +959,11 @@ if st.button(
             "id": n.criar_id_lote(semente),
         }
         st.session_state.pop("arquivo", None)
-        if not id_esperado() or st.session_state["resultado"]["id"] == id_esperado():
-            with st.spinner("Formando os lotes só com jogos aprovados. Leva cerca de 20 a 40 segundos..."):
+        with st.spinner("Formando os lotes só com jogos aprovados. Leva cerca de 20 a 40 segundos..."):
+            divergente = motivo_da_divergencia(st.session_state["resultado"]) is not None
+            if not divergente:
                 cat = catalogo_de(st.session_state["resultado"])
+        if not divergente:
             st.success(
                 f"✅ Conjunto gerado para o apostador {codigo}: {milhar(cat.total_lotes)} lotes, "
                 f"{milhar(cat.total_jogos)} jogos. Use as abas abaixo para ver um lote ou baixar os jogos."

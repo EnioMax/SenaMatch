@@ -13,7 +13,7 @@ O repositório tem duas partes: o programa que gera os jogos e o site que vende 
 ## Programa (`streamlit/`)
 
 - Variáveis de ambiente: `SENAMATCH_SECRET` (obrigatória; também aceita `st.secrets`) e `SENAMATCH_DEV=1` (só desenvolvimento, usa um segredo fictício).
-- `SENAMATCH_ID_CATALOGO` (recomendada em produção, também aceita `st.secrets`): ID do catálogo carregado no D1 (hoje `F00C-3C48`). Se o ID do conjunto gerado for outro, o app recusa mostrar lotes e jogos e explica o motivo, em vez de exibir lotes que não existem no site.
+- `SENAMATCH_ID_CATALOGO` (recomendada em produção, também aceita `st.secrets`): ID do catálogo carregado no D1. Se não for definida, o app usa o ID do manifesto público [`catalogo_manifesto.json`](catalogo_manifesto.json), quando existir. Se o ID do conjunto gerado for outro, ou se a amostra de lotes do manifesto não bater, o app recusa mostrar lotes e jogos e explica o motivo, em vez de exibir lotes que não existem no site. Em desenvolvimento (`SENAMATCH_DEV=1`) o manifesto é ignorado.
 - Testes: `cd streamlit && python3 test_nucleo.py` (ou `pytest`).
 - O CI em `.github/workflows/ci.yml` roda o Ruff e o `pytest` desta pasta (incluindo o teste do exportador de `tools/`) e, em outro job, `npm test` (funções em `functions/`).
 
@@ -29,10 +29,23 @@ O repositório tem duas partes: o programa que gera os jogos e o site que vende 
 O exportador [`tools/exportar_lotes_d1.py`](tools/exportar_lotes_d1.py) usa `streamlit/nucleo.py` (`Catalogo`) e as mesmas regras v5 do app. O catálogo completo tem **4.176.479 lotes** (20.882.395 jogos; 3 jogos aprovados ficam fora dos lotes), com o código global `593775`. O SQL preserva a estrutura de [`schema.sql`](schema.sql) e de `functions/api/lotes.js`.
 
 1. Informe o segredo sem deixá-lo no histórico do shell: `read -rs SENAMATCH_SECRET && export SENAMATCH_SECRET`.
-2. Exporte: `streamlit/.venv/bin/python tools/exportar_lotes_d1.py --codigo 593775`. O padrão é o catálogo inteiro (`--quantidade 0`); um número positivo gera uma carga **parcial**, só para testes.
+2. Exporte: `streamlit/.venv/bin/python tools/exportar_lotes_d1.py --codigo 593775 --id-esperado <ID do app>`. O padrão é o catálogo inteiro (`--quantidade 0`), e então `--id-esperado` (ou `SENAMATCH_ID_CATALOGO`) é **obrigatório**: se o ID gerado for outro, nada é gravado. Um número positivo gera uma carga **parcial**, só para testes.
 3. A saída são `lotes_carga_001.sql` a `lotes_carga_017.sql` e `lotes_carga_manifesto.json` (identificador do catálogo, totais e SHA-256 de cada arquivo; sem jogos nem segredo). Os `.sql` e o manifesto são ignorados pelo Git. Os SQL contêm todos os jogos do produto: não os versione e guarde-os fora do repositório depois da carga.
 4. Se já houver saída anterior, o exportador **recusa** continuar. Apague os arquivos ou use `--sobrescrever`. Assim o laço de importação nunca pega um SQL velho.
 5. Importe um arquivo por vez: `for f in lotes_carga_*.sql; do npx wrangler d1 execute senamatch-db --remote --yes --file "$f" || break; done`. Cada importação deixa o D1 indisponível por alguns instantes e, se falhar por rede ou token, pode ser repetida (o `INSERT OR REPLACE` é idempotente).
+
+**Fluxo oficial de carga (D1 + R2), enquanto não há vendas.** O catálogo oficial é o que o **app Streamlit** gera; o D1, os ZIPs e o site só o publicam. O ID oficial é o "ID do conjunto" que o app mostra com o segredo, o código e as âncoras de produção.
+
+1. **Publique o código** (`git push`): a rota nova `GET /api/catalogo` precisa estar no ar antes da verificação.
+2. **Exporte** com o ID do app (acima). Isso gera `lotes_carga_*.sql`, `lotes_carga_manifesto.json` e o **manifesto público** `catalogo_manifesto.json` (ID, regras, totais, hash das âncoras e 200 lotes de amostra; sem segredo nem jogos). Os `.sql` terminam gravando `catalogo_meta`, que diz ao D1 qual catálogo ele guarda.
+3. **Confira os arquivos antes de importar:** `python3 tools/verificar_catalogo.py --sql-dir .`.
+4. **Zere o D1** (só sem vendas; as tabelas de venda ainda não existem): `npx wrangler d1 execute senamatch-db --remote --yes --command "DROP TABLE IF EXISTS lotes; DROP TABLE IF EXISTS catalogo_meta"` e depois `npx wrangler d1 execute senamatch-db --remote --yes --file schema.sql`. Assim não sobra linha do catálogo antigo.
+5. **Importe** os 17 arquivos, em ordem, com o laço do passo 5 acima (o último grava `catalogo_meta`, então o D1 só se declara completo depois de todos os lotes).
+6. **Verifique o site:** `python3 tools/verificar_catalogo.py` (ou `--url http://localhost:8788` no `wrangler pages dev`). Ele confere `/api/catalogo`, as dezenas e o hash dos 200 lotes da amostra (inclui o **Lote 647**) e se a busca por 6 dezenas aponta lotes que, ao serem inspecionados, contêm mesmo essas dezenas. Confira também a contagem com a consulta de verificação acima.
+7. **R2:** `streamlit/.venv/bin/python tools/gerar_pacotes_r2.py --codigo 593775 --id-esperado <ID do app> --saida pacotes` gera os 5 ZIPs com o ID no nome e imprime a tabela de SHA-256 e os comandos de envio e de conferência por download. Depois de enviar, apague os pacotes do catálogo antigo (`npx wrangler r2 object delete senamatch-pacotes/<arquivo> --remote`) e atualize [`docs/PACOTES_R2.md`](docs/PACOTES_R2.md).
+8. **Streamlit Cloud:** em Secrets, o **mesmo** `SENAMATCH_SECRET`, e `SENAMATCH_ID_CATALOGO = "<ID do app>"`; faça Reboot. Versione o `catalogo_manifesto.json` (`git add catalogo_manifesto.json`).
+
+Depois das vendas, este fluxo **não** se repete sobre o mesmo D1: um catálogo novo entra com outro ID, em paralelo, e nunca sobrescreve lotes vendidos.
 
 **Só antes das vendas.** O SQL usa `INSERT OR REPLACE` com `status = 'disponivel'`. Depois que houver lotes vendidos, repetir a carga completa os devolveria a `disponivel`. Com vendas em andamento, mude o status só com `UPDATE` ou use `INSERT OR IGNORE`.
 
@@ -42,7 +55,7 @@ O exportador [`tools/exportar_lotes_d1.py`](tools/exportar_lotes_d1.py) usa `str
 npx wrangler d1 execute senamatch-db --remote --command "SELECT status, COUNT(*) AS total, MIN(numero) AS menor, MAX(numero) AS maior FROM lotes GROUP BY status"
 ```
 
-O código, as âncoras e o segredo definem a numeração: com outros valores, o catálogo seria outro, sem erro algum. O identificador do catálogo esperado para o código `593775` e as âncoras atuais é **`F00C-3C48`** (aparece no `id_catalogo` do manifesto, no "ID do conjunto" do app e no nome dos ZIPs). Confira-o antes de importar. O `ancoras_padrao.json` não é versionado: faça cópia segura dele junto com o segredo.
+O código, as âncoras e o segredo definem a numeração: com outros valores, o catálogo seria outro, sem erro algum. O identificador oficial é o "ID do conjunto" que o app mostra com o segredo, o código `593775` e as âncoras de produção; ele fica no `id_catalogo` do `catalogo_manifesto.json`, em `/api/catalogo` e no nome dos ZIPs. O catálogo carregado até 09/12/2026 (ID `F00C-3C48`) **não bate** com o do app (`7FBF-C752` no Streamlit Cloud) e será substituído pela carga oficial. Confira o ID antes de importar. O `ancoras_padrao.json` não é versionado: faça cópia segura dele junto com o segredo.
 
 Os pacotes ZIP do catálogo ficam no bucket privado `senamatch-pacotes` do Cloudflare R2; nomes, tamanhos e SHA-256 em [`docs/PACOTES_R2.md`](docs/PACOTES_R2.md).
 
