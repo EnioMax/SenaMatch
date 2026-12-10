@@ -53,14 +53,15 @@ def amostra_sha256(amostra: list[dict]) -> str:
     return hashlib.sha256(json.dumps(amostra, separators=(",", ":")).encode()).hexdigest()
 
 
-def montar_manifesto_publico(catalogo, semente: int, codigo: str | None, ancoras: list[list[int]]) -> dict:
+def montar_manifesto_publico(catalogo, semente: int, codigo: str | None, ancoras: list[list[int]] | None) -> dict:
+    """`ancoras` None = catálogo reconstruído de pacotes ZIP (sem segredo nem âncoras conhecidos): o hash das âncoras fica nulo."""
     amostra = amostra_do_catalogo(catalogo)
     return {
         "manifesto_versao": MANIFESTO_VERSAO,
         "id_catalogo": n.criar_id_lote(semente),
         "regras_versao": n.REGRAS_VERSAO,
         "codigo": codigo,
-        "ancoras_sha256": ancoras_sha256(ancoras),
+        "ancoras_sha256": ancoras_sha256(ancoras) if ancoras else None,
         "catalogo": {
             "total_lotes": catalogo.total_lotes,
             "total_jogos": catalogo.total_jogos,
@@ -70,6 +71,29 @@ def montar_manifesto_publico(catalogo, semente: int, codigo: str | None, ancoras
         "amostra_sha256": amostra_sha256(amostra),
         "amostra": amostra,
     }
+
+
+def dicas_de_divergencia(segredo: str, codigo: str, ancoras: list[list[int]], esperado: str, arquivo_ancoras: Path | None = None) -> list[str]:
+    """Pistas (sem revelar o segredo) de por que o ID gerado difere do esperado.
+
+    Testa os erros de digitação mais comuns no segredo e no código, e informa o hash das âncoras usadas para
+    comparar com o do app.
+    """
+    dicas = []
+    origem = "do arquivo " + arquivo_ancoras.name if arquivo_ancoras and arquivo_ancoras.is_file() else "padrão do código (sem ancoras_padrao.json)"
+    dicas.append(f"Âncoras usadas: {origem}, SHA-256 {ancoras_sha256(ancoras)[:12]}. Compare com 'Âncoras' no resultado do app.")
+    variantes = {
+        "o segredo com espaços ou quebra de linha nas pontas removidos": (segredo.strip(), codigo),
+        "o segredo com uma quebra de linha no fim": (segredo + "\n", codigo),
+        "o segredo sem aspas": (segredo.strip().strip("\"'"), codigo),
+        "o código sem espaços nas pontas": (segredo, codigo.strip()),
+    }
+    for descricao, (s, c) in variantes.items():
+        if (s, c) != (segredo, codigo) and n.criar_id_lote(n.criar_semente(s, c, ancoras)) == esperado:
+            dicas.append(f"O ID esperado bate com {descricao}: o valor colado no Streamlit ou aqui tem esse defeito.")
+    if len(dicas) == 1:
+        dicas.append("Nenhuma variação simples do segredo ou do código explica a diferença: o segredo é outro ou as âncoras do app diferem das daqui.")
+    return dicas
 
 
 def carregar_manifesto(caminho: Path = MANIFESTO_PUBLICO) -> dict | None:
@@ -92,7 +116,7 @@ def verificar_catalogo(manifesto: dict, catalogo, semente: int, ancoras: list[li
         problemas.append(f"ID {id_gerado} difere do manifesto ({manifesto['id_catalogo']}).")
     if n.REGRAS_VERSAO != manifesto["regras_versao"]:
         problemas.append(f"Regras {n.REGRAS_VERSAO} diferem do manifesto ({manifesto['regras_versao']}).")
-    if ancoras_sha256(ancoras) != manifesto["ancoras_sha256"]:
+    if manifesto["ancoras_sha256"] and ancoras_sha256(ancoras) != manifesto["ancoras_sha256"]:
         problemas.append("As âncoras (ou a ordem das colunas) diferem das do manifesto.")
     if catalogo.total_lotes != manifesto["catalogo"]["total_lotes"]:
         problemas.append(f"Total de lotes {catalogo.total_lotes} difere do manifesto ({manifesto['catalogo']['total_lotes']}).")

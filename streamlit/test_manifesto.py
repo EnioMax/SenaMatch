@@ -99,6 +99,17 @@ def test_carregar_manifesto_ignora_ausente_ou_invalido(tmp_path):
     assert mf.carregar_manifesto(bom)["id_catalogo"] == "F00C-3C48"
 
 
+def test_dicas_de_divergencia_acham_erro_de_digitacao_sem_revelar_o_segredo():
+    segredo = "meu-segredo-super-secreto"
+    esperado = n.criar_id_lote(n.criar_semente(segredo, "593775", ANCORAS))
+    dicas = mf.dicas_de_divergencia(segredo + "\n", "593775", ANCORAS, esperado)
+    assert any("quebra de linha nas pontas" in d for d in dicas)
+    assert any(mf.ancoras_sha256(ANCORAS)[:12] in d for d in dicas)
+    dicas = mf.dicas_de_divergencia("outro-segredo", "593775", ANCORAS, esperado)
+    assert any("Nenhuma variação simples" in d for d in dicas)
+    assert not any(segredo in d or "outro-segredo" in d for d in dicas)
+
+
 # ---- exportador: trava de ID, manifesto público e catalogo_meta ----------------------------------------------
 def _exportar(monkeypatch, tmp_path, *argv, secret="segredo-de-teste", catalogo=None):
     monkeypatch.setenv("SENAMATCH_SECRET", secret)
@@ -207,6 +218,30 @@ def test_verificador_denuncia_catalogo_diferente_hash_errado_e_busca_incoerente(
 
     sem_catalogo = lambda caminho: (503, None)  # noqa: E731
     assert "503" in verificar.verificar_identificacao(manifesto, sem_catalogo)[0]
+
+
+def test_hash_de_referencia_confere_nos_sql_e_aponta_divergencia(monkeypatch, tmp_path, capsys):
+    _exportar(monkeypatch, tmp_path, "--id-esperado", _id_do_teste())
+    publico = json.loads((tmp_path / "publico.json").read_text(encoding="utf-8"))
+    item = next(i for i in publico["amostra"] if i["numero"] == 3)
+    referencia = {3: item["hash_sha256"], 5: next(i for i in publico["amostra"] if i["numero"] == 5)["hash_sha256"]}
+
+    # sem manifesto (carga parcial do Gate 1): só os hashes de referência são conferidos
+    args = ["--sql-dir", str(tmp_path), "--manifesto", str(tmp_path / "nao_existe.json")]
+    assert verificar.main([*args, "--hash-esperado", f"3={referencia[3]}"]) == 0
+    assert verificar.main([*args, "--hash-esperado", "3=" + "a" * 64]) == 1
+    assert verificar.main(args) == 2
+    capsys.readouterr()
+
+    def do_sql(numeros):
+        return verificar.hashes_do_sql(tmp_path, numeros)
+
+    assert verificar.verificar_hashes_esperados(referencia, do_sql) == []
+    problemas = verificar.verificar_hashes_esperados({**referencia, 3: "a" * 64, 99: "b" * 64}, do_sql)
+    assert any("Lote 3" in p and "difere" in p for p in problemas) and any("Lote 99" in p and "não encontrado" in p for p in problemas)
+    assert verificar.ler_hash_esperado("647=" + "A" * 64) == (647, "a" * 64)
+    with pytest.raises(Exception, match="NUMERO=SHA256"):
+        verificar.ler_hash_esperado("647=curto")
 
 
 def test_verificar_arquivos_sql_detecta_arquivo_alterado_e_carga_de_outro_catalogo(monkeypatch, tmp_path):

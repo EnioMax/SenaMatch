@@ -207,6 +207,7 @@ def exportar(catalogo: n.Catalogo, quantidade: int, saida: Path, lotes_por_arqui
     caminhos = caminhos_de_saida(saida, quantidade, lotes_por_arquivo)
     comandos = 0
     for k, caminho in enumerate(caminhos):
+        caminho.parent.mkdir(parents=True, exist_ok=True)
         primeiro = k * lotes_por_arquivo
         ultimo = min(primeiro + lotes_por_arquivo, quantidade)
         pendentes: list[str] = []
@@ -301,9 +302,12 @@ def main(argv: list[str] | None = None) -> None:
     if args.quantidade == 0 and not esperado:
         sys.exit("erro: informe --id-esperado (ou SENAMATCH_ID_CATALOGO) com o ID que o app mostra, ex.: F00C-3C48.")
     if esperado and esperado != id_catalogo:
+        dicas = [] if args.semente is not None else mf.dicas_de_divergencia(
+            os.environ["SENAMATCH_SECRET"], args.codigo, ancoras, esperado, args.ancoras
+        )
         sys.exit(
             f"erro: o ID gerado ({id_catalogo}) difere do esperado ({esperado}). Confira SENAMATCH_SECRET, "
-            "--codigo e as âncoras (ancoras_padrao.json). Nada foi gravado."
+            "--codigo e as âncoras (ancoras_padrao.json). Nada foi gravado.\n- " + "\n- ".join(dicas)
         )
     try:
         preparar_saida(args.saida, args.sobrescrever)
@@ -327,6 +331,7 @@ def main(argv: list[str] | None = None) -> None:
     print(f"{comandos:,} comandos INSERT gravados em {len(caminhos)} arquivo(s); manifesto em {destino}.", file=sys.stderr)
     if completa:
         publico = mf.montar_manifesto_publico(catalogo, semente, codigo, ancoras)
+        args.manifesto_publico.parent.mkdir(parents=True, exist_ok=True)
         args.manifesto_publico.write_text(json.dumps(publico, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"Manifesto público (sem segredo nem jogos) em {args.manifesto_publico}: versione-o no Git.", file=sys.stderr)
     else:

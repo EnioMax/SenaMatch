@@ -6,17 +6,20 @@ Só leitura. Usa as rotas públicas do site, o mesmo caminho que o navegador per
   3. GET /api/lotes?dezenas= -> busca por 6 dezenas: o lote da amostra aparece, e cada lote apontado, quando
                                 inspecionado em seguida, contém mesmo as dezenas pedidas.
 Com --sql-dir confere também os arquivos .sql gerados (SHA-256 e ID) contra o manifesto da carga, antes de importar.
+Com --hash-esperado NUMERO=SHA256 (repetível) confere ainda o hash de lotes de referência, por exemplo os que o app mostra.
 
 Uso (a partir da raiz do repositório):
     python3 tools/verificar_catalogo.py                        # site oficial
     python3 tools/verificar_catalogo.py --url http://localhost:8788
     python3 tools/verificar_catalogo.py --sql-dir .            # confere os .sql antes de importar
+    python3 tools/verificar_catalogo.py --sql-dir carga_nova --manifesto carga_nova/catalogo_manifesto.json --hash-esperado 647=<hash do app>
 Sai com código 1 se algo divergir.
 """
 
 import argparse
 import hashlib
 import json
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -30,6 +33,7 @@ MANIFESTO_PUBLICO = RAIZ / "catalogo_manifesto.json"
 URL_PADRAO = "https://senamatch.com.br"
 BUSCAS_DE_CONSISTENCIA = 3
 LOTES_INSPECIONADOS_POR_BUSCA = 5
+LINHA_LOTE = re.compile(r"\((?P<numero>\d+),'[\d,]+',\d+,'(?P<hash>[0-9a-f]{64})'")
 
 
 def buscar_http(base: str):
@@ -146,27 +150,90 @@ def verificar_arquivos_sql(manifesto: dict, pasta: Path) -> list[str]:
     return problemas
 
 
+def hashes_do_sql(pasta: Path, numeros: set[int]) -> dict[int, str]:
+    """SHA-256 dos lotes pedidos, lidos das linhas `(numero,'dezenas',mascara,'hash',...` dos .sql da pasta."""
+    achados: dict[int, str] = {}
+    for arquivo in sorted(pasta.glob("lotes_carga_*.sql")) or [pasta / "lotes_carga.sql"]:
+        if not arquivo.is_file() or len(achados) == len(numeros):
+            continue
+        with arquivo.open(encoding="utf-8") as arq:
+            for linha in arq:
+                achado = LINHA_LOTE.match(linha)
+                if achado and int(achado["numero"]) in numeros:
+                    achados[int(achado["numero"])] = achado["hash"]
+                    if len(achados) == len(numeros):
+                        break
+    return achados
+
+
+def verificar_hashes_esperados(esperados: dict[int, str], obter) -> list[str]:
+    """`obter(numeros) -> {numero: hash}` (SQL ou site). Compara com os hashes de referência (ex.: os vistos no app)."""
+    achados = obter(set(esperados))
+    problemas = []
+    for numero, esperado in sorted(esperados.items()):
+        if numero not in achados:
+            problemas.append(f"Lote {numero}: não encontrado na fonte verificada.")
+        elif achados[numero] != esperado:
+            problemas.append(f"Lote {numero}: hash {achados[numero][:12]}… difere do de referência {esperado[:12]}….")
+    return problemas
+
+
+def ler_hash_esperado(texto: str) -> tuple[int, str]:
+    numero, _, hash_sha256 = texto.partition("=")
+    if not numero.isdigit() or not re.fullmatch(r"[0-9a-f]{64}", hash_sha256.lower()):
+        raise argparse.ArgumentTypeError("use NUMERO=SHA256 (64 hexadecimais), ex.: 647=487b0cf0...")
+    return int(numero), hash_sha256.lower()
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--url", default=URL_PADRAO, help=f"Endereço do site (padrão: {URL_PADRAO}).")
     p.add_argument("--manifesto", type=Path, default=MANIFESTO_PUBLICO, help="Manifesto público (padrão: catalogo_manifesto.json).")
     p.add_argument("--sql-dir", type=Path, default=None, help="Pasta dos lotes_carga_*.sql: confere os arquivos, sem consultar o site.")
+    p.add_argument(
+        "--hash-esperado",
+        type=ler_hash_esperado,
+        action="append",
+        default=[],
+        metavar="NUMERO=SHA256",
+        help="Hash de referência de um lote (ex.: o que o app mostra); repita para vários. Vale para os .sql (--sql-dir) ou para o site.",
+    )
     args = p.parse_args(argv)
+    esperados = dict(args.hash_esperado)
     try:
         manifesto = json.loads(args.manifesto.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        print(f"erro: não consegui ler o manifesto {args.manifesto}. Gere-o com tools/exportar_lotes_d1.py.", file=sys.stderr)
-        return 2
+        manifesto = None
+    if manifesto is None:
+        if args.sql_dir is None or not esperados:
+            print(f"erro: não consegui ler o manifesto {args.manifesto}. Gere-o com tools/exportar_lotes_d1.py.", file=sys.stderr)
+            return 2
+        # Carga parcial (ex.: Gate 1) não grava manifesto público: confere só os hashes de referência
+        print("Sem manifesto: conferindo apenas os hashes de referência nos .sql.")
+        problemas = verificar_hashes_esperados(esperados, lambda nums: hashes_do_sql(args.sql_dir, nums))
+        print(("OK    " if not problemas else "FALHOU") + "  Lotes de referência nos .sql")
+        for problema in problemas:
+            print(f"        - {problema}")
+        return 1 if problemas else 0
 
     if args.sql_dir is not None:
         etapas = [("Arquivos SQL", lambda: verificar_arquivos_sql(manifesto, args.sql_dir))]
+        if esperados:
+            etapas.append(("Lotes de referência nos .sql", lambda: verificar_hashes_esperados(esperados, lambda nums: hashes_do_sql(args.sql_dir, nums))))
     else:
         buscar = buscar_http(args.url)
+
+        def hashes_do_site(numeros):
+            respostas = {num: buscar(f"/api/lotes?numero={num}") for num in numeros}
+            return {num: c["lote"]["hash_sha256"] for num, (st, c) in respostas.items() if st == 200 and c and c.get("ok")}
+
         etapas = [
             ("Identificação do catálogo no D1", lambda: verificar_identificacao(manifesto, buscar)),
             (f"Amostra de {len(manifesto['amostra'])} lotes (dezenas e hash)", lambda: verificar_amostra(manifesto, buscar)),
             ("Busca por 6 dezenas x inspeção do lote", lambda: verificar_busca_e_inspecao(manifesto, buscar)),
         ]
+        if esperados:
+            etapas.append(("Lotes de referência no site", lambda: verificar_hashes_esperados(esperados, hashes_do_site)))
     print(f"Catálogo esperado: {manifesto['id_catalogo']} ({manifesto['regras_versao']})")
     falhou = False
     for nome, etapa in etapas:

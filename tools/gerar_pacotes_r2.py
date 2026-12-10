@@ -59,9 +59,10 @@ def main(argv: list[str] | None = None) -> None:
     semente = n.criar_semente(os.environ["SENAMATCH_SECRET"], args.codigo, ancoras)
     id_catalogo = n.criar_id_lote(semente)
     if id_catalogo != args.id_esperado:
+        dicas = mf.dicas_de_divergencia(os.environ["SENAMATCH_SECRET"], args.codigo, ancoras, args.id_esperado, args.ancoras)
         sys.exit(
             f"erro: o ID gerado ({id_catalogo}) difere do esperado ({args.id_esperado}). "
-            "Confira SENAMATCH_SECRET, --codigo e as âncoras. Nada foi gravado."
+            "Confira SENAMATCH_SECRET, --codigo e as âncoras. Nada foi gravado.\n- " + "\n- ".join(dicas)
         )
     print("Aplicando as regras v5 ao catálogo inteiro (pode levar alguns minutos)...", file=sys.stderr)
     catalogo = n.criar_catalogo(ancoras, semente)

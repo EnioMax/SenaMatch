@@ -5,3 +5,6 @@ lotes_carga*.sql
 lotes_carga*.json
 senamatch_*_pacote*.zip
 pacotes/
+carga_*/
+pacotes_*/
+.venv/

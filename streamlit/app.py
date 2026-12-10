@@ -293,7 +293,8 @@ def mostrar_resultado(res: dict) -> None:
         f"{milhar(int(por_dezena.min()))} a {milhar(int(por_dezena.max()))}",
         help="Quantos jogos do conjunto contêm cada dezena (menor e maior valor entre as 60 dezenas).",
     )
-    c5.metric("ID do conjunto", res["id"], help="Identifica este conjunto: depende do código do apostador e das âncoras.")
+    c5.metric("ID do conjunto", res["id"], help="Identifica este conjunto: depende do segredo do servidor, do código do apostador e das âncoras.")
+    st.caption(f"Código: `{res['codigo']}` · SHA-256 das âncoras: `{mf.ancoras_sha256(res['ancoras'])[:12]}` (para comparar com a carga do D1).")
 
     mostrar_regras_exclusao(cat)
 

@@ -38,7 +38,7 @@ O exportador [`tools/exportar_lotes_d1.py`](tools/exportar_lotes_d1.py) usa `str
 
 1. **Publique o código** (`git push`): a rota nova `GET /api/catalogo` precisa estar no ar antes da verificação.
 2. **Exporte** com o ID do app (acima). Isso gera `lotes_carga_*.sql`, `lotes_carga_manifesto.json` e o **manifesto público** `catalogo_manifesto.json` (ID, regras, totais, hash das âncoras e 200 lotes de amostra; sem segredo nem jogos). Os `.sql` terminam gravando `catalogo_meta`, que diz ao D1 qual catálogo ele guarda.
-3. **Confira os arquivos antes de importar:** `python3 tools/verificar_catalogo.py --sql-dir .`.
+3. **Confira os arquivos antes de importar:** `python3 tools/verificar_catalogo.py --sql-dir .`. Para amarrar ao app, acrescente o hash de um lote que o app mostra (aba "Pesquisar por número"), por exemplo `--hash-esperado 647=<sha256 do app>`: a conferência falha se o lote dos `.sql` for outro.
 4. **Zere o D1** (só sem vendas; as tabelas de venda ainda não existem): `npx wrangler d1 execute senamatch-db --remote --yes --command "DROP TABLE IF EXISTS lotes; DROP TABLE IF EXISTS catalogo_meta"` e depois `npx wrangler d1 execute senamatch-db --remote --yes --file schema.sql`. Assim não sobra linha do catálogo antigo.
 5. **Importe** os 17 arquivos, em ordem, com o laço do passo 5 acima (o último grava `catalogo_meta`, então o D1 só se declara completo depois de todos os lotes).
 6. **Verifique o site:** `python3 tools/verificar_catalogo.py` (ou `--url http://localhost:8788` no `wrangler pages dev`). Ele confere `/api/catalogo`, as dezenas e o hash dos 200 lotes da amostra (inclui o **Lote 647**) e se a busca por 6 dezenas aponta lotes que, ao serem inspecionados, contêm mesmo essas dezenas. Confira também a contagem com a consulta de verificação acima.
@@ -46,6 +46,8 @@ O exportador [`tools/exportar_lotes_d1.py`](tools/exportar_lotes_d1.py) usa `str
 8. **Streamlit Cloud:** em Secrets, o **mesmo** `SENAMATCH_SECRET`, e `SENAMATCH_ID_CATALOGO = "<ID do app>"`; faça Reboot. Versione o `catalogo_manifesto.json` (`git add catalogo_manifesto.json`).
 
 Depois das vendas, este fluxo **não** se repete sobre o mesmo D1: um catálogo novo entra com outro ID, em paralelo, e nunca sobrescreve lotes vendidos.
+
+**Alternativa sem o segredo: reconstruir a carga dos pacotes do R2.** Se o catálogo oficial já está nos ZIPs do R2 (SHA-256 em [`docs/PACOTES_R2.md`](docs/PACOTES_R2.md)) e o segredo não pode ser reproduzido agora, [`tools/exportar_de_pacotes.py`](tools/exportar_de_pacotes.py) lê os ZIPs baixados para `pacotes/`, confere o SHA-256, a numeração contínua e as regras v5 de cada lote, e grava o mesmo formato do exportador (`lotes_carga_NNN.sql` com `catalogo_meta` no fim, `lotes_carga_manifesto.json` e `catalogo_manifesto.json`, este com `ancoras_sha256` nulo). Os passos 3 em diante do fluxo acima valem igualmente. O app só mostra lotes se o seu ID for o dos pacotes.
 
 **Só antes das vendas.** O SQL usa `INSERT OR REPLACE` com `status = 'disponivel'`. Depois que houver lotes vendidos, repetir a carga completa os devolveria a `disponivel`. Com vendas em andamento, mude o status só com `UPDATE` ou use `INSERT OR IGNORE`.
 
